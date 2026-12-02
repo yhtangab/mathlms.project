@@ -119,6 +119,7 @@ function Dashboard() {
   return (
     <AppShell>
       <PageHeader
+        framed
         title={`Welcome back, ${firstName}`}
         description={`${me.set} Mathematics${classText}`}
         actions={

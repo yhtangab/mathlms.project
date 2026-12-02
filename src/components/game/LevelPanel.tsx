@@ -10,6 +10,7 @@ import {
   type ExpSource,
   type LevelReward,
 } from "@/lib/gamification/levels";
+import { WoodBar } from "@/components/game/rpg-kit";
 import { LEVEL_CSS } from "./level-css";
 
 /** Put this once on any page that shows level parts. AppShell already does. */
@@ -35,16 +36,24 @@ export function LevelMeter({ exp, size = "md" }: { exp: number; size?: "sm" | "m
           <span className="lv-meter-level">Level {p.level}</span>
           <span className="lv-meter-rank">{rankLabel(p.level)}</span>
         </div>
-        <div
-          className="lv-bar"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={p.percent}
-          aria-label={`Progress to Level ${Math.min(LEVEL_CAP, p.level + 1)}`}
-        >
-          <span style={{ width: `${p.percent}%` }} />
-        </div>
+        {size === "md" ? (
+          <WoodBar
+            className="mt-2"
+            value={p.percent}
+            label={`Progress to Level ${Math.min(LEVEL_CAP, p.level + 1)}`}
+          />
+        ) : (
+          <div
+            className="lv-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={p.percent}
+            aria-label={`Progress to Level ${Math.min(LEVEL_CAP, p.level + 1)}`}
+          >
+            <span style={{ width: `${p.percent}%` }} />
+          </div>
+        )}
         <p className="lv-meter-note">
           {p.atCap
             ? `${Math.floor(exp)} EXP. Top level reached.`

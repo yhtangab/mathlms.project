@@ -1236,3 +1236,378 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+:root {
+  /* RPG kit (src/components/game/rpg-kit.tsx): carved wood, brass, leather, steel and glow. */
+  --rk-outline: oklch(0.25 0.04 50);
+  --rk-wood-hi: oklch(0.66 0.095 62);
+  --rk-wood: oklch(0.5 0.085 55);
+  --rk-wood-lo: oklch(0.36 0.065 50);
+  --rk-gold-hi: oklch(0.92 0.11 93);
+  --rk-gold: oklch(0.8 0.145 84);
+  --rk-gold-lo: oklch(0.6 0.125 68);
+  --rk-bronze-hi: oklch(0.78 0.11 62);
+  --rk-bronze: oklch(0.56 0.11 50);
+  --rk-leather-hi: oklch(0.64 0.11 55);
+  --rk-leather: oklch(0.5 0.1 48);
+  --rk-leather-lo: oklch(0.4 0.085 42);
+  --rk-steel-hi: oklch(0.9 0.012 240);
+  --rk-steel: oklch(0.66 0.022 245);
+  --rk-disc-hi: oklch(0.36 0.045 55);
+  --rk-disc-lo: oklch(0.2 0.03 45);
+  --rk-glow-hi: oklch(0.88 0.1 205);
+  --rk-glow: oklch(0.64 0.15 240);
+  --rk-room-hi: oklch(0.36 0.05 235);
+  --rk-room-lo: oklch(0.22 0.04 290);
+  --rk-paper-hi: oklch(0.96 0.03 90);
+  --rk-paper: oklch(0.86 0.055 82);
+}
+@layer components {
+  /* Banner frame */
+  .rk-frame {
+    position: relative;
+    padding: 14px;
+    border-radius: 16px;
+    isolation: isolate;
+    background: linear-gradient(180deg, var(--rk-wood-hi), var(--rk-wood) 40%, var(--rk-wood-lo));
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 6px var(--rk-gold),
+      inset 0 0 0 8px var(--rk-outline),
+      inset 0 10px 0 -6px color-mix(in oklab, white 30%, transparent),
+      0 4px 0 var(--rk-outline),
+      0 16px 24px -14px var(--rk-outline);
+  }
+  .rk-frame-window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    min-height: 180px;
+    box-shadow:
+      0 0 0 3px var(--rk-outline),
+      0 0 0 6px var(--rk-gold-lo),
+      0 0 0 8px var(--rk-outline),
+      inset 0 0 40px 6px color-mix(in oklab, black 45%, transparent);
+  }
+  .rk-frame-art {
+    position: absolute;
+    inset: 0;
+  }
+  .rk-frame-art > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rk-frame-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 50px 8px color-mix(in oklab, black 50%, transparent);
+  }
+  .rk-frame-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 180px;
+    padding: 56px 28px 20px;
+    color: var(--rk-paper-hi);
+    background: linear-gradient(
+      180deg,
+      transparent 30%,
+      color-mix(in oklab, black 62%, transparent)
+    );
+  }
+  .rk-corner {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .rk-corner[data-turn="0"] {
+    left: -10px;
+    top: -10px;
+  }
+  .rk-corner[data-turn="1"] {
+    right: -10px;
+    top: -10px;
+  }
+  .rk-corner[data-turn="2"] {
+    right: -10px;
+    bottom: -10px;
+  }
+  .rk-corner[data-turn="3"] {
+    left: -10px;
+    bottom: -10px;
+  }
+  .rk-plaque {
+    position: absolute;
+    left: 50%;
+    top: -16px;
+    z-index: 3;
+    transform: translateX(-50%);
+    min-width: 200px;
+    max-width: 70%;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 6px 30px;
+    border-radius: 12px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    color: var(--rk-paper-hi);
+    text-shadow: 0 2px 0 var(--rk-outline);
+    background: linear-gradient(180deg, var(--rk-wood-hi), var(--rk-wood) 50%, var(--rk-wood-lo));
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 6px var(--rk-gold),
+      inset 0 0 0 7.5px var(--rk-outline),
+      0 3px 0 var(--rk-outline);
+  }
+
+  /* Progress bar */
+  .rk-bar {
+    display: flex;
+    align-items: stretch;
+    height: 34px;
+  }
+  .rk-bar-cap {
+    width: 14px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, var(--rk-wood-hi), var(--rk-wood) 45%, var(--rk-wood-lo));
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 6px 0 -3px color-mix(in oklab, white 30%, transparent);
+  }
+  .rk-bar-track {
+    flex: 1;
+    min-width: 0;
+    margin: 3px -3px;
+    padding: 7px 8px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--rk-wood-hi), var(--rk-wood) 40%, var(--rk-wood-lo));
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 7px transparent;
+    position: relative;
+  }
+  .rk-bar-track::before {
+    content: "";
+    position: absolute;
+    inset: 7px 8px;
+    border-radius: 999px;
+    background: var(--rk-disc-lo);
+    box-shadow:
+      0 0 0 2px var(--rk-outline),
+      inset 0 2px 3px black;
+  }
+  .rk-bar-fill {
+    position: relative;
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--rk-glow-hi), var(--rk-glow));
+    box-shadow:
+      0 0 8px 1px color-mix(in oklab, var(--rk-glow-hi) 70%, transparent),
+      inset 0 0 0 1.5px color-mix(in oklab, white 55%, transparent);
+    transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .rk-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 2px 6px auto;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, white 20%, white 60%, transparent);
+    opacity: 0.75;
+    animation: rk-drift 3.2s ease-in-out infinite;
+  }
+  @keyframes rk-drift {
+    0%,
+    100% {
+      transform: translateX(-6%);
+    }
+    50% {
+      transform: translateX(6%);
+    }
+  }
+
+  /* Carved wooden button */
+  .rk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--rk-paper-hi);
+    text-shadow: 0 2px 0 var(--rk-outline);
+    background: linear-gradient(180deg, var(--rk-wood-hi), var(--rk-wood) 45%, var(--rk-wood-lo));
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 5.5px var(--rk-gold),
+      inset 0 0 0 7px var(--rk-outline),
+      0 4px 0 var(--rk-outline);
+    transition:
+      transform 100ms ease-out,
+      filter 150ms ease-out,
+      box-shadow 100ms ease-out;
+  }
+  .rk-btn:hover {
+    filter: brightness(1.12) saturate(1.08);
+  }
+  .rk-btn:active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 5.5px var(--rk-gold),
+      inset 0 0 0 7px var(--rk-outline),
+      0 1px 0 var(--rk-outline);
+  }
+  .rk-btn:disabled {
+    filter: grayscale(0.9) brightness(0.95);
+    cursor: not-allowed;
+  }
+
+  /* Rarity pills */
+  .rk-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: white;
+    text-shadow: 0 1.5px 0 color-mix(in oklab, black 45%, transparent);
+    box-shadow:
+      inset 0 0 0 2.5px var(--rk-outline),
+      inset 0 6px 0 -2px color-mix(in oklab, white 38%, transparent),
+      0 3px 0 var(--rk-outline);
+  }
+  .rk-pill[data-rarity="SSR"] {
+    background: linear-gradient(180deg, var(--rk-gold-hi), var(--rk-gold) 55%, var(--rk-gold-lo));
+  }
+  .rk-pill[data-rarity="SR"] {
+    background: linear-gradient(180deg, var(--berry-hi), var(--berry) 55%, var(--berry-deep));
+  }
+  .rk-pill[data-rarity="R"] {
+    background: linear-gradient(180deg, var(--rk-glow-hi), var(--rk-glow) 55%, var(--primary-deep));
+  }
+
+  /* Parchment plate, for a character with a transparent background */
+  .rk-plate {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, var(--rk-paper-hi), var(--rk-paper) 85%);
+    box-shadow:
+      inset 0 0 0 3px var(--rk-outline),
+      inset 0 0 0 6px var(--rk-gold-lo),
+      inset 0 0 0 7.5px var(--rk-outline),
+      inset 0 0 40px color-mix(in oklab, var(--rk-wood) 35%, transparent),
+      0 4px 0 var(--rk-outline);
+  }
+  .rk-plate > img {
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+  }
+
+  /* Motion */
+  .rk-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rk-flicker 1.6s ease-in-out infinite;
+  }
+  @keyframes rk-flicker {
+    0%,
+    100% {
+      transform: scale(1, 1) rotate(-1deg);
+    }
+    50% {
+      transform: scale(0.94, 1.08) rotate(2deg);
+    }
+  }
+  .rk-mote {
+    animation: rk-mote 3s ease-in-out infinite;
+  }
+  @keyframes rk-mote {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .rk-chest-glow {
+    animation: rk-mote 2.4s ease-in-out infinite;
+  }
+  .rk-chest-rays {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rk-rays 2.4s ease-in-out infinite;
+  }
+  @keyframes rk-rays {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scaleY(0.92);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scaleY(1.04);
+    }
+  }
+  .rk-nav-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 999px;
+    display: block;
+    transition: transform 150ms ease-out;
+  }
+  a:hover > .rk-nav-img {
+    transform: translateY(-1px) scale(1.04);
+  }
+  .rk-nav-img[data-active="true"] {
+    box-shadow:
+      0 0 0 2px var(--rk-outline),
+      0 0 0 5px var(--rk-gold),
+      0 0 0 7px var(--rk-outline);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rk-flame,
+    .rk-mote,
+    .rk-chest-glow,
+    .rk-chest-rays,
+    .rk-bar-fill::after {
+      animation: none;
+    }
+    .rk-bar-fill {
+      transition: none;
+    }
+  }
+}

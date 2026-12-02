@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader } from "@/components/PageParts";
 import { BadgeIcon } from "@/components/game/BadgeIcon";
+import { WoodBar } from "@/components/game/rpg-kit";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-store";
@@ -143,12 +144,11 @@ function BadgesPage() {
                     : `Next: ${b.next} for ${TIER_NAMES[b.tier + 1] ?? ""}`}
                 </span>
               </div>
-              <div className="ac-bar mt-1">
-                <span
-                  className="ac-tone-gold"
-                  style={{ width: `${Math.round(b.progress * 100)}%` }}
-                />
-              </div>
+              <WoodBar
+                className="mt-1"
+                value={Math.round(b.progress * 100)}
+                label="Badge progress"
+              />
               <ol className="mt-3 flex flex-wrap justify-center gap-1">
                 {b.def.thresholds.map((t, i) => (
                   <li key={t} className="ac-metal" data-tier={i + 1} data-off={b.tier <= i}>

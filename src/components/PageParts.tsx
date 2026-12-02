@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
+import { BannerFrame, SceneBookAndQuill } from "@/components/game/rpg-kit";
+import { bannerArt } from "@/lib/art";
 import { STUDENT_NAV, TEACHER_NAV, type NavItem } from "@/lib/nav";
 import { TONES, toneForPath, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,7 @@ export function PageHeader({
   tone,
   eyebrow,
   icon,
+  framed = false,
 }: {
   title: string;
   description?: ReactNode;
@@ -39,8 +42,29 @@ export function PageHeader({
   eyebrow?: string;
   /** Overrides the faint drawing. Without it, the page's navigation icon is used. */
   icon?: LucideIcon;
+  /** Draws the carved frame even when no painted banner has been added. */
+  framed?: boolean;
 }) {
   const pathname = usePathname();
+  const picture = bannerArt(pathname);
+  if (picture || framed) {
+    return (
+      <div className="pt-4">
+        <BannerFrame
+          art={picture ? <img src={picture} alt="" /> : <SceneBookAndQuill />}
+          title={<h1 className="contents">{title}</h1>}
+        >
+          {eyebrow ? <p className="ac-banner-eyebrow">{eyebrow}</p> : null}
+          <div className="flex flex-wrap items-end gap-3">
+            {description ? <p className="mr-auto max-w-xl text-sm">{description}</p> : null}
+            {actions ? (
+              <div className="ac-tone-gold flex flex-wrap items-center gap-2">{actions}</div>
+            ) : null}
+          </div>
+        </BannerFrame>
+      </div>
+    );
+  }
   const style = TONES[tone ?? toneForPath(pathname)];
   const Art = icon ?? iconForPath(pathname);
   return (

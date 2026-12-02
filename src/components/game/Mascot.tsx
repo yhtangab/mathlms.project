@@ -1,3 +1,5 @@
+import { ART } from "@/lib/art";
+
 /**
  * The scholar owl. A flat vector drawing in the theme's wood, parchment and gold; it blinks.
  * Decorative: always pair it with real text.
@@ -79,5 +81,14 @@ export function OwlMascot({ size = 64, className }: { size?: number; className?:
       <path d="M88 25.5 V40" stroke="var(--gold)" strokeWidth={2} strokeLinecap="round" />
       <circle cx={88} cy={42} r={3} fill="var(--gold)" />
     </svg>
+  );
+}
+
+/** The wizard if the teacher has added the picture, otherwise the owl. */
+export function Guide({ size = 64 }: { size?: number }) {
+  return ART.wizard ? (
+    <img src={ART.wizard} alt="" width={size} height={size} style={{ objectFit: "contain" }} />
+  ) : (
+    <OwlMascot size={size} />
   );
 }

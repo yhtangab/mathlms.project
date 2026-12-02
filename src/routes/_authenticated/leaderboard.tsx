@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
 import { AnonymousAvatar, AvatarBadge, TitleTags } from "@/components/game/AvatarBadge";
 import { BadgeIcon } from "@/components/game/BadgeIcon";
-import { OwlMascot } from "@/components/game/Mascot";
+import { Guide } from "@/components/game/Mascot";
 import { useApp } from "@/lib/app-store";
 import { BADGES, TIER_NAMES } from "@/lib/gamification/badges";
 import type {
@@ -305,7 +305,7 @@ function LeaderboardPage() {
 
       {!teacherView ? (
         <div className="ac-panel sticky bottom-3 z-20 mt-8 flex flex-wrap items-center gap-3 px-4 py-2">
-          <OwlMascot size={48} />
+          <Guide size={48} />
           <p className="flex-1 font-bold">
             {!standing || standing.display === "—"
               ? "You do not have a score on this board yet."

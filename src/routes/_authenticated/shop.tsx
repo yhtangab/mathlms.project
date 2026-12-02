@@ -226,7 +226,7 @@ function StudentShop() {
       );
     }
     return (
-      <Button className="w-full" onClick={() => setConfirming(key)}>
+      <Button className="w-full" variant="wood" onClick={() => setConfirming(key)}>
         {label}
       </Button>
     );

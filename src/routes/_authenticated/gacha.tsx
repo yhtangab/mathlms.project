@@ -6,6 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { DrawStage } from "@/components/gacha/DrawStage";
 import { CardBack, GachaCard, GachaStyles } from "@/components/gacha/GachaCard";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
+import { MysteryChest, WoodBar } from "@/components/game/rpg-kit";
+import { ART } from "@/lib/art";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -163,7 +165,7 @@ function GachaPage() {
     }
   };
 
-  const drawButton = (count: number, variant: "default" | "outline") => {
+  const drawButton = (count: number, variant: "default" | "outline" | "wood") => {
     const cost = price * count;
     const short = !practice && balance < cost;
     return (
@@ -191,6 +193,7 @@ function GachaPage() {
     <AppShell>
       <GachaStyles />
       <PageHeader
+        framed
         title="Card Album"
         description="Spend Math Coins to draw mathematician and formula cards. Collect all 30."
         actions={
@@ -218,14 +221,40 @@ function GachaPage() {
         aria-label="Draw cards"
         className="ac-panel mt-6 grid items-center gap-8 p-6 md:grid-cols-[220px_minmax(0,1fr)] md:p-8"
       >
-        <div
-          className="gc-deck mx-auto my-4"
-          style={{ "--gc-w": "150px" } as CSSProperties}
-          aria-hidden="true"
-        >
-          <CardBack />
-          <CardBack />
-          <CardBack />
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className="gc-deck mx-auto my-4"
+            style={{ "--gc-w": "150px" } as CSSProperties}
+            aria-hidden="true"
+          >
+            <CardBack />
+            <CardBack />
+            <CardBack />
+          </div>
+          <button
+            type="button"
+            aria-label="Draw one card"
+            className="rounded-lg disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={
+              busy ||
+              catalogue ||
+              !deckOpen ||
+              setupError !== null ||
+              (!practice && balance < price)
+            }
+            onClick={() => void draw(1)}
+          >
+            {ART.chest.closed && ART.chest.open ? (
+              <img
+                src={busy || stage !== null ? ART.chest.open : ART.chest.closed}
+                alt=""
+                width={150}
+                height={135}
+              />
+            ) : (
+              <MysteryChest size={150} open={busy || stage !== null} />
+            )}
+          </button>
         </div>
         <div className="min-w-0">
           <h2 className="text-xl font-bold">Draw from the deck</h2>
@@ -236,8 +265,10 @@ function GachaPage() {
           <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-sm">
             {RARITY_ORDER.map((r) => (
               <div key={r} className="ac-well px-3 py-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {r} · {RARITY_INFO[r].label}
+                <dt>
+                  <span className="rk-pill" data-rarity={r}>
+                    {r}
+                  </span>
                 </dt>
                 <dd className="mt-0.5 text-lg font-bold tabular-nums">
                   {Math.round(RARITY_INFO[r].odds * 100)}%
@@ -246,7 +277,7 @@ function GachaPage() {
             ))}
           </dl>
           <div className="mt-5 flex flex-wrap gap-3">
-            {drawButton(1, "default")}
+            {drawButton(1, "wood")}
             {drawButton(GACHA_RULES.multiCount, "outline")}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
@@ -290,12 +321,11 @@ function GachaPage() {
           </div>
         }
       >
-        <div className="ac-bar mb-5">
-          <span
-            className="ac-tone-green"
-            style={{ width: `${(ownedCount / CARDS.length) * 100}%` }}
-          />
-        </div>
+        <WoodBar
+          className="mb-5"
+          value={(ownedCount / CARDS.length) * 100}
+          label="Album progress"
+        />
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((card) => {
             const owned = collection.owned.get(card.id);

@@ -158,6 +158,7 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 - React 19、TypeScript、Vite 8、TanStack Start 1.168 + TanStack Router。SSR 入口 `src/server.ts`。
 - Tailwind CSS v4、Radix / shadcn、Lucide、Sonner、Recharts、KaTeX、SheetJS（`xlsx`）、GSAP、Three（抽球機）。
 - 外觀（Academy）：羊皮紙底、墨棕色字、寶石色橫額鑲金邊、夜空導航欄（星星、新月、金圓章）。標題用 Lora，其餘用 Source Sans 3，兩套都在 `src/routes/__root.tsx` 用 `<link>`，不要在 CSS `@import` 遠端網址。手工表面用 `src/styles.css` 的 `ac-` class，它們放在 `@layer components`，Tailwind utility 仍然可以蓋過。漸變只在同一色相內，由淺到深。介面不要 emoji，也不要用任何電影或書的角色、名字或圖。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
+- 雕木零件在 `src/components/game/rpg-kit.tsx`，class 以 `rk-` 開頭，顏色是 `--rk-*`。畫好的圖是可選的，列在 `src/lib/art.ts`。沒有圖的頁也要看起來完整。
 - 檢查：`npm run test`（Vitest）、`npm run lint`。格式：Prettier，雙引號、分號、trailing comma、`printWidth: 100`。
 - 介面：`AppShell`、`PageHeader`、`Panel`、`Ribbon`、`Coin`、`Notice`（`src/components/PageParts.tsx`）。顏色用 `src/styles.css` 的 token，不要在頁面寫未註冊的 hex。
 - 新路由檔放 `src/routes/`。不要手改 `src/routeTree.gen.ts`；`npm run dev` 或 build 會再生。
