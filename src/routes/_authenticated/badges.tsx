@@ -8,7 +8,7 @@ import { BadgeIcon } from "@/components/game/BadgeIcon";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-store";
-import type { MathSet } from "@/lib/data";
+import { CHAPTERS, type MathSet } from "@/lib/data";
 import {
   TIER_NAMES,
   badgeProgress,
@@ -285,8 +285,8 @@ function TeacherBadges() {
         <Notice tone="info">
           Board Leader, Board Podium and Board Regular count one day each time you publish, for 1st,
           top 3 and top 10 on the set Continuous Assessment board. When both terms have marks, only
-          the later term counts. Chapter Complete is 100% of a chapter. There are 7 chapters, so
-          Diamond 12 stays out of reach until you lower that number.
+          the later term counts. Chapter Complete is 100% of a chapter. There are {CHAPTERS.length}{" "}
+          chapters, so Diamond 12 is reachable.
         </Notice>
       </div>
       <ul className="mt-6 space-y-4">

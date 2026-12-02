@@ -4,8 +4,8 @@ import {
   ClipboardList,
   Dices,
   LayoutDashboard,
+  GalleryVerticalEnd,
   Medal,
-  Sparkles,
   Store,
   Trophy,
   Upload,
@@ -45,7 +45,7 @@ export const STUDENT_NAV: NavItem[] = [
   { status: "live", to: "/mistake-vault", label: "Mistake Vault", icon: Archive },
   { status: "live", to: "/badges", label: "Badges", icon: Medal },
   { status: "live", to: "/shop", label: "Shop", icon: Store },
-  { status: "live", to: "/gacha", label: "Gacha", icon: Sparkles },
+  { status: "live", to: "/gacha", label: "Cards", icon: GalleryVerticalEnd },
 ];
 
 export const TEACHER_NAV: NavItem[] = [

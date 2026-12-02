@@ -8,7 +8,7 @@ import { AvatarBadge, TitleTag } from "@/components/game/AvatarBadge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, type Reward, type ShopItem } from "@/lib/app-store";
-import { COIN_NAME, redemptionStatus } from "@/lib/coins";
+import { COIN_NAME, coinsSpentTotal, redemptionStatus } from "@/lib/coins";
 import { displayCoins } from "@/lib/gamification/rules";
 import { LooksEditor } from "@/components/teacher/LooksEditor";
 import { TeacherPrivileges } from "@/routes/_authenticated/awards";
@@ -272,9 +272,7 @@ function StudentShop() {
           <li className="rounded-full bg-black/25 px-3 py-1">Videos +{me.videoMarks ?? 0} MC</li>
           <li className="rounded-full bg-black/25 px-3 py-1">Quiz rewards {rewardCoins}</li>
           <li className="rounded-full bg-black/25 px-3 py-1">Check-ins {me.checkinCoins ?? 0}</li>
-          <li className="rounded-full bg-black/25 px-3 py-1">
-            Spent {(me.coinsSpent ?? 0) + (me.shopSpent ?? 0)}
-          </li>
+          <li className="rounded-full bg-black/25 px-3 py-1">Spent {coinsSpentTotal(me)}</li>
         </ul>
       </section>
 

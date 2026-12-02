@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { CHAPTER_COUNT } from "./data";
 import { awardSchema, scoreSchema } from "./grade-rules";
 
 export const saveScores = createServerFn({ method: "POST" })
@@ -10,7 +11,7 @@ export const saveScores = createServerFn({ method: "POST" })
       .array(
         z.object({
           student_id: z.string().uuid(),
-          chapter: z.number().int().min(1).max(7),
+          chapter: z.number().int().min(1).max(CHAPTER_COUNT),
           score: scoreSchema,
         }),
       )
@@ -36,14 +37,12 @@ export const awardMarks = createServerFn({ method: "POST" })
       _role: "teacher",
     });
     if (!allowed) throw new Error("Teacher access required");
-    const { error } = await context.supabase
-      .from("daily_marks")
-      .insert({
-        student_id: data.studentId,
-        marks: data.marks,
-        reason: data.reason,
-        awarded_by: context.userId,
-      });
+    const { error } = await context.supabase.from("daily_marks").insert({
+      student_id: data.studentId,
+      marks: data.marks,
+      reason: data.reason,
+      awarded_by: context.userId,
+    });
     if (error) throw new Error(error.message);
     return { saved: true };
   });

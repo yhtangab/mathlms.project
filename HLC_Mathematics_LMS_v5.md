@@ -69,13 +69,12 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 ## 1. 專案是什麼
 
 - 名稱：HLC Mathematics LMS。香港英文中學數學科的學習網站。
-- 對象：老師，以及中學學生。而家核心組別是 `S2M3`、`S2M5`。課程內建 OUP S2 Chapters 1–7，之後先擴其他級。
+- 對象：老師，以及中學學生。而家核心組別是 `S2M3`、`S2M5`。課程內建 OUP S2 Chapters 1–13，之後先擴其他級。
 - 網站語言：全英文。按鈕、標題、toast、錯誤、資料庫預設句子、電郵草稿，全部英文。
 - 學校電郵：`@hlc.edu.hk`。學生格式 `hlc{學號}@hlc.edu.hk`。老師例子 `yhtang@hlc.edu.hk`。
 - 公開 Demo：電郵 `demo.student@hlc.edu.hk`。登入頁有 “View the demo student account”。密碼不要寫進任何檔或對話；需要時問老師本人。常數 `DEMO_EMAIL` 在 `src/lib/data.ts`。Demo 只見到 sandbox 同學，見不到真實學生。老師正常登入時，Demo 不會出現在真實名單、排名、紀錄、換領申請。
 - 本機：`npm run dev` → `http://localhost:5199`（Vite `strictPort`，只聽 IPv6 localhost；用 `localhost`，不要用 `127.0.0.1`）。5199 已被佔用就不要再開第二個 dev server。
 - 正式站：`https://hlcmathlms.vercel.app`。`git push` 到 `main` 會由 Vercel 部署。
-- 專案已經唔再用 Lovable 改功能。不要叫老師開 Lovable，不要加 `@lovable.dev`、`lovable.auth`、`LOVABLE_*`。
 
 ---
 
@@ -98,7 +97,7 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 - 章節影片真實看到 90% 或以上：+1 MC，每條片只得一次。
 - 課堂抽中而且答對：Lucky draw **+1 MC**。抽問是現有的 3D 抽球機，不要換成另一個抽籤畫面。
 - 徽章每級一次：Bronze +1、Silver +2、Gold +3、Diamond +5 MC。高一級取代低一級的顯示，已發過的低級金幣保留。
-- Chapter Complete 徽章：章節進度 **100%**。進度是影片 40% + self-check 40% + chapter quiz 20%。門檻是 1 / 3 / 7 / 12 章。不是「練習同 CQ 都 85%」。
+- Chapter Complete 徽章：章節進度 **100%**。進度是影片 40% + self-check 40% + chapter quiz 20%。門檻是 1 / 3 / 7 / 12 章。而家有 13 章，Diamond 12 可以達到。不是「練習同 CQ 都 85%」。
 - 排行榜日數徽章（Board Leader / Podium / Regular）用 **Continuous Assessment**，每個發佈只計有排名的最新一個學期。舊的 EXP 日數紀錄留低，不要刪。
 
 ### 2.3 排名私隱
@@ -129,21 +128,21 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 老師導航：Analytics、Homework、Class activity、Content、Mistake Vault、Badges、Shop、Rankings。
 
-| 路徑 | 誰用 | 重點 |
-| --- | --- | --- |
-| `/dashboard` | 學生 | 學期分、CA 細項、雷達圖、箱形圖、測驗走勢、功課、最近獎勵 |
-| `/courses` | 學生 | 章節進度：影片 40 / self-check 40 / CQ 20 |
-| `/homework` | 兩邊 | 學生看自己的功課同考試日期；老師發功課、點名冊、Send emails、Exam/Quiz date |
-| `/leaderboard` | 兩邊 | 學生 Top 10；老師完整排名。外觀來自已裝備的 cosmetics |
-| `/shop` | 兩邊 | Looks + Privileges and gifts。分頁見 2.4 |
-| `/profile` | 學生 | 裝備免費或已買的頭像、外框、最多兩個稱號 |
-| `/badges` | 兩邊 | 學生圖鑑；老師可改門檻、隱藏、摺疊持有人、按組別篩 |
-| `/mistake-vault` | 兩邊 | 學生錯題簿同考試倒數；老師見到的是去 Homework 的提示 |
-| `/gacha` | 學生 | 現有抽卡頁 |
-| `/activity` | 老師 | 3D 抽球機、Quick Math Coins |
-| `/teacher` | 老師 | Analytics、Gradebook、2x MC、同步 Google Sheet |
-| `/upload` | 老師 | 每章影片、筆記、練習 |
-| `/api/cron/publish` | 只給 Vercel Cron | 午夜 Publish |
+| 路徑                | 誰用             | 重點                                                                                   |
+| ------------------- | ---------------- | -------------------------------------------------------------------------------------- |
+| `/dashboard`        | 學生             | 學期分、CA 細項、雷達圖、箱形圖、測驗走勢、功課、最近獎勵                              |
+| `/courses`          | 學生             | 13 章。章節進度：影片 40 / self-check 40 / CQ 20                                       |
+| `/homework`         | 兩邊             | 學生看自己的功課同考試日期；老師發功課、點名冊、Send emails、Exam/Quiz date            |
+| `/leaderboard`      | 兩邊             | 學生 Top 10；老師完整排名。外觀來自已裝備的 cosmetics                                  |
+| `/shop`             | 兩邊             | Looks + Privileges and gifts。分頁見 2.4                                               |
+| `/profile`          | 學生             | 裝備免費或已買的頭像、外框、最多兩個稱號                                               |
+| `/badges`           | 兩邊             | 學生圖鑑；老師可改門檻、隱藏、摺疊持有人、按組別篩                                     |
+| `/mistake-vault`    | 兩邊             | 學生錯題簿同考試倒數；老師見到的是去 Homework 的提示                                   |
+| `/gacha`            | 學生             | 30 張卡冊。抽 1 張或 5 張，用 Math Coins，抽卡在伺服器做。老師不預覽時 30 張全部正面。 |
+| `/activity`         | 老師             | 3D 抽球機、Quick Math Coins                                                            |
+| `/teacher`          | 老師             | Analytics、Gradebook、2x MC、同步 Google Sheet                                         |
+| `/upload`           | 老師             | 每章影片、筆記、練習                                                                   |
+| `/api/cron/publish` | 只給 Vercel Cron | 午夜 Publish                                                                           |
 
 登入頁同回復頁可以 SSR。登入後的頁在 client-only 的 `_authenticated` layout，避免 session 重新導向循環。
 
@@ -153,6 +152,7 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 - React 19、TypeScript、Vite 8、TanStack Start 1.168 + TanStack Router。SSR 入口 `src/server.ts`。
 - Tailwind CSS v4、Radix / shadcn、Lucide、Sonner、Recharts、KaTeX、SheetJS（`xlsx`）、GSAP、Three（抽球機）。
+- 外觀：色調 chroma 不高過 0.125，導航欄是墨海軍藍，`Panel` 用 1 px 邊，底邊 2 px。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
 - 檢查：`npm run test`（Vitest）、`npm run lint`。格式：Prettier，雙引號、分號、trailing comma、`printWidth: 100`。
 - 介面：`AppShell`、`PageHeader`、`Panel`、`Notice`（`src/components/PageParts.tsx`）。顏色用 `src/styles.css` 的 token，不要在頁面寫未註冊的 hex。字體 Source Sans 3，在 `src/routes/__root.tsx` 用 `<link>`，不要在 CSS `@import` 遠端網址。
 - 新路由檔放 `src/routes/`。不要手改 `src/routeTree.gen.ts`；`npm run dev` 或 build 會再生。
@@ -180,27 +180,38 @@ SQL 只放 `supabase/sql/`。檔案要可以重複執行（`IF NOT EXISTS`、`DR
 
 而家已經有：
 
-| 檔 | 做咩 |
-| --- | --- |
-| `0007_homework.sql` | 功課期限、點名冊、科代表、班名單 |
-| `0008_demo_student_data.sql` | Demo 學生的分數 |
-| `0009_system_config.sql` | 2x MC 開關、排行榜私隱 |
-| `0010_game_data.sql` | 獎勵帳、snapshot、外觀、self-check |
-| `0011_checkin_vault.sql` | 每日打卡、錯題簿、考試日期 |
-| `0014_badges.sql` | 成就徽章、徽章金幣、排行榜日數 |
-| `0018_shop_avatars.sql` | 商店：外框、稱號、頭像、餘額 |
+| 檔                           | 做咩                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `0007_homework.sql`          | 功課期限、點名冊、科代表、班名單                                                                           |
+| `0008_demo_student_data.sql` | Demo 學生的分數                                                                                            |
+| `0009_system_config.sql`     | 2x MC 開關、排行榜私隱                                                                                     |
+| `0010_game_data.sql`         | 獎勵帳、snapshot、外觀、self-check                                                                         |
+| `0011_checkin_vault.sql`     | 每日打卡、錯題簿、考試日期                                                                                 |
+| `0014_badges.sql`            | 成就徽章、徽章金幣、排行榜日數                                                                             |
+| `0018_shop_avatars.sql`      | 商店：外框、稱號、頭像、餘額                                                                               |
+| `0019_gacha.sql`             | 卡冊、抽卡、價錢。會重寫 `coin_balance` 同 `student_coin_totals`。如果再跑一次 `0018`，要再跑一次 `0019`。 |
+| `0020_chapters_8_13.sql`     | 章節編號放寬到 1–13                                                                                        |
 
 規則：
 
-- 如果今次只是修正老師尚未用穩的最新一個 SQL（而家是 `0018_shop_avatars.sql`），改那一個檔，叫老師把**整份新內容**再貼去 Supabase SQL Editor 執行。不要為同一件事再開 `0019`。商店只改 `0018`，成就徽章只改 `0014_badges.sql`。
-- 如果是另一件新功能，先開下一個編號。下一個新檔先是 `0019_*.sql`。
+- 如果今次只是修正老師尚未用穩的最新一個 SQL，改那一個檔，叫老師把**整份新內容**再貼去 Supabase SQL Editor 執行。不要為同一件事再開下一個編號。商店只改 `0018`，成就徽章只改 `0014_badges.sql`，抽卡只改 `0019_gacha.sql`，第 8–13 章只改 `0020_chapters_8_13.sql`。
+- 如果是另一件新功能，先開下一個編號。下一個新檔先是 `0021_*.sql`。
 - 改完 TypeScript 類型要人手同步 `src/integrations/supabase/types.ts`。
 - 新表未在 Supabase 執行時，頁面用英文 `Notice` 話老師要跑哪個 SQL，不要讓成個 app 崩潰。
 - 已存在的售價用 `ON CONFLICT DO NOTHING`，不要在重跑時覆蓋老師改過的 MC。
 
 ---
 
-## 6. 部署同環境變數
+## 6. 卡冊抽卡
+
+- 30 張：16 個數學家、14 條公式。SSR 5、SR 10、R 15。
+- 機率：SSR 3%、SR 17%、R 80%。連續 9 張普通之後，第 10 張保證 SR 或以上。連續 39 張沒有 SSR，第 40 張保證 SSR。一次抽 5 張時，如果前 4 張都是 R，第 5 張是 SR 或以上。
+- 預設每張 **2 MC**，存在 `system_config.gacha_price`。老師可以改：`UPDATE public.system_config SET gacha_price = 1;`。
+- 名字、故事、公式在 `src/lib/gamification/cards.ts`。圖在 `src/components/gacha/card-art.tsx`。id 同稀有度在 `supabase/sql/0019_gacha.sql` 入庫。`src/test/gacha.test.ts` 對住這三處。
+
+---
+
+## 7. 部署同環境變數
 
 Vercel Production 需要（值只放 Vercel，不進 git）：
 
@@ -211,6 +222,6 @@ Publish 的計算在 `src/lib/gamification/publish.ts`。Cron 路由是 `src/rou
 
 ---
 
-## 7. 驗收
+## 8. 驗收
 
 改到畫面、路由、樣式或畫面上的資料，就要在瀏覽器走一次真實流程（點、輸入、送出、去相關頁），不要只看一張截圖。本機用 `http://localhost:5199`。Demo 學生可以驗學生店同 leaderboard；老師頁要用老師帳號。改完講你實際點過邊度；未點到的直說。

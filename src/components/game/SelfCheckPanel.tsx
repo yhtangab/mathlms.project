@@ -30,7 +30,12 @@ export function SelfCheckPanel({ chapter }: { chapter: number }) {
       if (error) throw new Error(error.message);
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not save your self-check");
+      const message = e instanceof Error ? e.message : "Could not save your self-check";
+      toast.error(
+        message.includes("violates check constraint")
+          ? "Run supabase/sql/0020_chapters_8_13.sql in the Supabase SQL Editor to unlock Chapters 8 to 13."
+          : message,
+      );
     } finally {
       setBusy(null);
     }

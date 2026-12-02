@@ -14,7 +14,20 @@ export const CHAPTERS = [
   { id: 5, title: "Linear Equations in Two Unknowns", short: "Linear Equations", emoji: "📈" },
   { id: 6, title: "Angles and Parallel Lines (II)", short: "Angles & Parallels", emoji: "📐" },
   { id: 7, title: "Organization and Presentation of Data (II)", short: "Data (II)", emoji: "📊" },
+  { id: 8, title: "Rates, Ratios and Proportions", short: "Rates & Ratios", emoji: "∶" },
+  { id: 9, title: "Congruence and Similarity (II)", short: "Congruence & Similarity", emoji: "≅" },
+  { id: 10, title: "Polygons", short: "Polygons", emoji: "⬡" },
+  {
+    id: 11,
+    title: "Pythagoras' Theorem and Irrational Numbers",
+    short: "Pythagoras' Theorem",
+    emoji: "√",
+  },
+  { id: 12, title: "Introduction to Trigonometry", short: "Trigonometry", emoji: "θ" },
+  { id: 13, title: "Mensuration (II)", short: "Mensuration (II)", emoji: "◔" },
 ] as const;
+
+export const CHAPTER_COUNT = CHAPTERS.length;
 
 export type MathSet = "S2M3" | "S2M5";
 
@@ -39,6 +52,8 @@ export interface Student {
   checkinCoins?: number;
   /** Math Coins spent on Shop items such as frames and title packs. */
   shopSpent?: number;
+  /** Math Coins spent on card draws. */
+  gachaSpent?: number;
   /** Ids of chapter videos this student has watched to the end. */
   completedVideos?: string[];
   assessments?: Assessment[];
@@ -48,7 +63,7 @@ export interface Student {
   name: string;
   email: string;
   set: MathSet;
-  scores: (number | null)[]; // 7 chapters, null = not yet attempted
+  scores: (number | null)[]; // one per chapter, null = not yet attempted
   scoreSources?: ScoreSource[];
   lastMonthAvg: number;
   lastMonthFormRank: number;

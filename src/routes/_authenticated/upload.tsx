@@ -126,7 +126,12 @@ function Upload() {
       });
       toast.success(`Chapter ${ch} saved`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
+      const message = err instanceof Error ? err.message : "Could not save";
+      toast.error(
+        message.includes("violates check constraint")
+          ? "Run supabase/sql/0020_chapters_8_13.sql in the Supabase SQL Editor to unlock Chapters 8 to 13."
+          : message,
+      );
     } finally {
       setBusy(false);
     }

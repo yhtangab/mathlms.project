@@ -1,4 +1,4 @@
-import type { MathSet, Student } from "@/lib/data";
+import { CHAPTER_COUNT, type MathSet, type Student } from "@/lib/data";
 import { addBoardDays, badgeStatsOf } from "./badges";
 import { CHAPTER_STRANDS, STRANDS, computeUnlocks } from "./catalog";
 import {
@@ -88,7 +88,7 @@ function quizStrandAverages(profile: GameProfile): Map<string, number | null> {
   return out;
 }
 
-export function chapterAverages(profile: GameProfile, chapters = 7): (number | null)[] {
+export function chapterAverages(profile: GameProfile, chapters = CHAPTER_COUNT): (number | null)[] {
   return Array.from({ length: chapters }, (_, i) =>
     mean(
       profile.quizHistory

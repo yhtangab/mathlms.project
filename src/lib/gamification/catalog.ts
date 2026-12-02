@@ -524,11 +524,7 @@ export const STRANDS: { id: Strand; label: string }[] = [
   { id: "attitude", label: "Learning Attitude" },
 ];
 
-/**
- * Which radar area each chapter's quizzes count towards (OUP S2, Chapters 1–7).
- * Mensuration and Trigonometry have no S2 chapter in this list yet, so they stay empty
- * until those chapters are added.
- */
+/** Which radar area each chapter's quizzes count towards (OUP S2, Chapters 1–13). */
 export function strandOfChapter(chapter: number): { id: Strand; label: string } | null {
   const id = CHAPTER_STRANDS[chapter];
   if (!id) return null;
@@ -543,6 +539,12 @@ export const CHAPTER_STRANDS: Record<number, Strand> = {
   5: "number_algebra",
   6: "geometry",
   7: "data_handling",
+  8: "number_algebra",
+  9: "geometry",
+  10: "geometry",
+  11: "geometry",
+  12: "trigonometry",
+  13: "mensuration",
 };
 
 export interface Objective {
@@ -618,6 +620,115 @@ export const CHAPTER_OBJECTIVES: Objective[] = [
   { id: "ch7-cumulative", chapter: 7, text: "I can draw and read cumulative frequency polygons." },
   { id: "ch7-choose", chapter: 7, text: "I can choose a suitable diagram for a set of data." },
   { id: "ch7-misleading", chapter: 7, text: "I can spot misleading graphs." },
+  {
+    id: "ch8-rate",
+    chapter: 8,
+    text: "I can find and compare rates, such as speed and unit price.",
+  },
+  {
+    id: "ch8-ratio",
+    chapter: 8,
+    text: "I can simplify ratios and divide a quantity in a given ratio.",
+  },
+  { id: "ch8-three", chapter: 8, text: "I can work with ratios of three quantities, a : b : c." },
+  {
+    id: "ch8-proportion",
+    chapter: 8,
+    text: "I can solve problems on direct and inverse proportion.",
+  },
+  { id: "ch8-scale", chapter: 8, text: "I can use the scale of a map or a drawing." },
+  {
+    id: "ch9-congruent",
+    chapter: 9,
+    text: "I can prove that two triangles are congruent (SSS, SAS, ASA, AAS, RHS).",
+  },
+  {
+    id: "ch9-similar",
+    chapter: 9,
+    text: "I can prove that two triangles are similar (AAA, 3 sides proportional, ratio of 2 sides and included angle).",
+  },
+  {
+    id: "ch9-sides",
+    chapter: 9,
+    text: "I can find unknown sides and angles in congruent and similar triangles.",
+  },
+  { id: "ch9-isosceles", chapter: 9, text: "I can use the properties of isosceles triangles." },
+  {
+    id: "ch9-construct",
+    chapter: 9,
+    text: "I can construct angle bisectors and perpendicular bisectors.",
+  },
+  {
+    id: "ch10-interior",
+    chapter: 10,
+    text: "I can find the sum of the interior angles of a polygon.",
+  },
+  {
+    id: "ch10-exterior",
+    chapter: 10,
+    text: "I can use the fact that the exterior angles of a convex polygon add up to 360°.",
+  },
+  {
+    id: "ch10-regular",
+    chapter: 10,
+    text: "I can find each angle of a regular polygon, and the number of sides from an angle.",
+  },
+  { id: "ch10-tessellate", chapter: 10, text: "I can explain which regular polygons tessellate." },
+  {
+    id: "ch11-theorem",
+    chapter: 11,
+    text: "I can use Pythagoras' theorem to find a side of a right-angled triangle.",
+  },
+  {
+    id: "ch11-converse",
+    chapter: 11,
+    text: "I can use the converse of Pythagoras' theorem to test for a right angle.",
+  },
+  {
+    id: "ch11-problems",
+    chapter: 11,
+    text: "I can solve practical problems with Pythagoras' theorem.",
+  },
+  { id: "ch11-irrational", chapter: 11, text: "I can tell rational and irrational numbers apart." },
+  {
+    id: "ch11-surds",
+    chapter: 11,
+    text: "I can simplify square roots and do simple operations with surds.",
+  },
+  {
+    id: "ch12-ratios",
+    chapter: 12,
+    text: "I can name the opposite side, adjacent side and hypotenuse and write sin, cos and tan.",
+  },
+  {
+    id: "ch12-calculator",
+    chapter: 12,
+    text: "I can use a calculator to find trigonometric ratios and angles.",
+  },
+  {
+    id: "ch12-sides",
+    chapter: 12,
+    text: "I can find unknown sides and angles of right-angled triangles.",
+  },
+  { id: "ch12-special", chapter: 12, text: "I know the trigonometric ratios of 30°, 45° and 60°." },
+  {
+    id: "ch12-problems",
+    chapter: 12,
+    text: "I can solve simple practical problems with trigonometric ratios.",
+  },
+  { id: "ch13-arc", chapter: 13, text: "I can find the length of an arc." },
+  { id: "ch13-sector", chapter: 13, text: "I can find the area of a sector." },
+  { id: "ch13-cylinder-volume", chapter: 13, text: "I can find the volume of a cylinder." },
+  {
+    id: "ch13-cylinder-area",
+    chapter: 13,
+    text: "I can find the curved and total surface area of a cylinder.",
+  },
+  {
+    id: "ch13-composite",
+    chapter: 13,
+    text: "I can solve problems on solids made of prisms and cylinders.",
+  },
 ];
 
 export function objectivesFor(chapter: number): Objective[] {

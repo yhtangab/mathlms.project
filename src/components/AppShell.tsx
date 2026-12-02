@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CheckCircle2, Circle, GraduationCap, LogOut, PlayCircle } from "lucide-react";
 import { GlobalBars } from "@/components/GlobalBars";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { AvatarBadge, FrameStyles, TitleTags } from "@/components/game/AvatarBadge";
 import { useApp } from "@/lib/app-store";
 import { displayCoins } from "@/lib/gamification/rules";
@@ -199,6 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2">
             {showCoins ? <ProfileChip compact /> : null}
             {showCoins ? <CoinChip amount={coins} /> : null}
+            <ThemeToggle className="border-white/20 text-nav-foreground/80 hover:bg-white/10 hover:text-nav-foreground" />
             <button
               type="button"
               onClick={() => void signOut()}
@@ -216,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <div className="hidden h-14 items-center gap-3 border-b-2 border-border bg-card px-8 md:flex">
+      <div className="hidden h-14 items-center gap-3 border-b border-border bg-card px-8 md:flex">
         <p className="flex items-center gap-2 text-sm">
           <span className="font-bold">HLC Mathematics</span>
           <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary-deep">
@@ -224,6 +226,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </p>
         <div className="ml-auto flex items-center gap-3">
+          <ThemeToggle />
           {showCoins ? <CoinChip amount={coins} /> : null}
           {showCoins ? <ProfileChip /> : null}
           <p className="truncate text-sm text-muted-foreground">{session?.email}</p>

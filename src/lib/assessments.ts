@@ -1,3 +1,4 @@
+import { CHAPTER_COUNT } from "./data";
 import type { Category } from "./sheet-parse";
 
 export interface Assessment {
@@ -53,7 +54,7 @@ export function termsOf(list: Assessment[]) {
   return [...new Set(list.map((a) => a.term))].sort();
 }
 
-export function chapterOfLabel(label: string, maxChapter = 7): number | null {
+export function chapterOfLabel(label: string, maxChapter: number = CHAPTER_COUNT): number | null {
   const t = label.trim();
   for (const re of CHAPTER_PATTERNS) {
     const n = Number(re.exec(t)?.[1]);
@@ -89,7 +90,10 @@ function chapterAverage(
  * Chapter score from the Google Sheet: the average percentage of that chapter's short quizzes
  * and chapter quizzes; if a chapter has no quiz yet, its homework average is used instead.
  */
-export function chapterScoresFromAssessments(list: Assessment[], chapters = 7): (number | null)[] {
+export function chapterScoresFromAssessments(
+  list: Assessment[],
+  chapters = CHAPTER_COUNT,
+): (number | null)[] {
   return Array.from(
     { length: chapters },
     (_, i) =>
@@ -98,8 +102,8 @@ export function chapterScoresFromAssessments(list: Assessment[], chapters = 7): 
   );
 }
 
-/** Quiz columns whose heading does not name a chapter, so they cannot count towards Ch1–Ch7. */
-export function unmatchedChapterLabels(list: Assessment[], chapters = 7): string[] {
+/** Quiz columns whose heading does not name a chapter, so they cannot count towards a chapter. */
+export function unmatchedChapterLabels(list: Assessment[], chapters = CHAPTER_COUNT): string[] {
   return [
     ...new Set(
       list

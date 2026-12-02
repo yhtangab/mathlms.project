@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 
+import { THEME_SCRIPT } from "../lib/theme";
 import { AppProvider } from "../lib/app-store";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -105,8 +106,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script adds the "dark" class before React loads, so the class can differ.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

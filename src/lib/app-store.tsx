@@ -11,7 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { DEMO_EMAIL, type ScoreSource, type Student } from "./data";
+import { CHAPTER_COUNT, DEMO_EMAIL, type ScoreSource, type Student } from "./data";
 import { chapterScoresFromAssessments, type Assessment } from "./assessments";
 import type { Homework } from "./homework";
 import {
@@ -65,7 +65,6 @@ type SelfCheckRow = Pick<PublicTables["chapter_self_checks"]["Row"], "student_id
 export type ShopItem = PublicTables["shop_items"]["Row"];
 type PurchaseRow = PublicTables["shop_purchases"]["Row"];
 
-const CHAPTER_COUNT = 7;
 const PAGE_SIZE = 1000;
 const MARK_LOG_LIMIT = 300;
 const REDEMPTION_LIMIT = 500;
@@ -586,6 +585,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           rewardCoins: total?.reward_earned ?? 0,
           checkinCoins: total?.checkin_earned ?? 0,
           shopSpent: total?.shop_spent ?? 0,
+          gachaSpent: total?.gacha_spent ?? 0,
           completedVideos: ownVideos.flatMap((v) => (v.video_id ? [v.video_id] : [])),
           assessments: own,
           hlcNo: s.hlc_no,

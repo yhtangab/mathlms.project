@@ -1,3 +1,4 @@
+import { CHAPTER_COUNT } from "@/lib/data";
 import { checkinStreak, hkDateKey } from "./checkin";
 import { chapterCompletion, objectivesFor } from "./catalog";
 import type { PublicBadge, QuizResult, RewardGrant } from "./types";
@@ -159,7 +160,7 @@ export function fullProgressChapters(input: {
   watchedByChapter?: ReadonlyMap<number, number>;
 }): number {
   let count = 0;
-  for (let chapter = 1; chapter <= 7; chapter++) {
+  for (let chapter = 1; chapter <= CHAPTER_COUNT; chapter++) {
     const objectives = objectivesFor(chapter);
     const checked = objectives.filter((o) => input.selfChecks.includes(o.id)).length;
     const quizDone = input.quizzes.some(

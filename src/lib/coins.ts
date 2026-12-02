@@ -44,7 +44,13 @@ export function reasonLabel(id: string): string {
 
 type CoinFields = Pick<
   Student,
-  "dailyMarks" | "videoMarks" | "coinsSpent" | "rewardCoins" | "checkinCoins" | "shopSpent"
+  | "dailyMarks"
+  | "videoMarks"
+  | "coinsSpent"
+  | "rewardCoins"
+  | "checkinCoins"
+  | "shopSpent"
+  | "gachaSpent"
 >;
 
 /** Everything earned: lesson marks, videos, game rewards and daily check-ins. */
@@ -57,9 +63,9 @@ export function coinsEarned(s: Partial<CoinFields>): number {
   );
 }
 
-/** Everything spent: reward tickets (not rejected) and Shop items. */
+/** Everything spent: reward tickets (not rejected), Shop items and card draws. */
 export function coinsSpentTotal(s: Partial<CoinFields>): number {
-  return (s.coinsSpent ?? 0) + (s.shopSpent ?? 0);
+  return (s.coinsSpent ?? 0) + (s.shopSpent ?? 0) + (s.gachaSpent ?? 0);
 }
 
 /** The same sum as the database's coin_balance() function. */

@@ -143,6 +143,7 @@ function toStudent(s: StudentRow, assessments: Assessment[], totals?: CoinTotalR
     rewardCoins: totals?.reward_earned ?? 0,
     checkinCoins: totals?.checkin_earned ?? 0,
     shopSpent: totals?.shop_spent ?? 0,
+    gachaSpent: totals?.gacha_spent ?? 0,
     assessments,
     hlcNo: s.hlc_no,
     className: s.class_name,

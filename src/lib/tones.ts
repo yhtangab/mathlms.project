@@ -78,7 +78,7 @@ export const TONES: Record<Tone, ToneStyle> = {
   },
 };
 
-/** One tone for each of the seven chapters. */
+/** Chapter tones. They repeat after the seventh chapter. */
 const CHAPTER_TONES: readonly Tone[] = ["blue", "green", "gold", "flame", "berry", "grape", "sky"];
 
 export function chapterTone(chapter: number): Tone {

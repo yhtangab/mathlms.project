@@ -898,9 +898,31 @@ export type Database = {
           },
         ];
       };
+      gacha_cards: {
+        Row: { active: boolean; id: string; position: number; rarity: string };
+        Insert: { active?: boolean; id: string; position?: number; rarity: string };
+        Update: { active?: boolean; id?: string; position?: number; rarity?: string };
+        Relationships: [];
+      };
+      gacha_draws: {
+        Row: {
+          batch_id: string;
+          card_id: string;
+          drawn_at: string;
+          price: number;
+          rarity: string;
+          seq: number;
+          student_id: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       system_config: {
         Row: {
           double_mc_event_active: boolean;
+          gacha_open: boolean;
+          gacha_price: number;
           id: boolean;
           leaderboard_show_all: boolean;
           updated_at: string;
@@ -908,6 +930,8 @@ export type Database = {
         };
         Insert: {
           double_mc_event_active?: boolean;
+          gacha_open?: boolean;
+          gacha_price?: number;
           id?: boolean;
           leaderboard_show_all?: boolean;
           updated_at?: string;
@@ -915,6 +939,8 @@ export type Database = {
         };
         Update: {
           double_mc_event_active?: boolean;
+          gacha_open?: boolean;
+          gacha_price?: number;
           id?: boolean;
           leaderboard_show_all?: boolean;
           updated_at?: string;
@@ -985,6 +1011,7 @@ export type Database = {
         Row: {
           checkin_earned: number | null;
           daily_earned: number | null;
+          gacha_spent: number | null;
           reward_earned: number | null;
           shop_spent: number | null;
           spent: number | null;
@@ -996,6 +1023,7 @@ export type Database = {
     };
     Functions: {
       buy_shop_item: { Args: { _item_id: string }; Returns: undefined };
+      draw_gacha: { Args: { _count: number }; Returns: Json };
       captain_classmates: {
         Args: never;
         Returns: {

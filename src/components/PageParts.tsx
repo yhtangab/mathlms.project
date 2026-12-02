@@ -63,9 +63,9 @@ export function Panel({
   const routeTone = useRouteTone();
   const style = TONES[tone ?? routeTone];
   return (
-    <section className={cn("rounded-xl border-2 border-border bg-card shadow-chunky", className)}>
+    <section className={cn("rounded-xl border border-border bg-card shadow-chunky", className)}>
       {title || actions ? (
-        <div className="flex flex-wrap items-center gap-3 border-b-2 border-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3.5 md:px-6">
           <div className="mr-auto flex min-w-0 items-center gap-2.5">
             {title ? (
               <span
@@ -85,7 +85,7 @@ export function Panel({
           {actions}
         </div>
       ) : null}
-      <div className={bodyClassName ?? "px-5 py-4"}>{children}</div>
+      <div className={bodyClassName ?? "px-5 py-5 md:px-6"}>{children}</div>
     </section>
   );
 }
@@ -107,7 +107,7 @@ export function Notice({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("rounded-lg border-2 px-3 py-2 text-sm font-medium", cls)}
+      className={cn("rounded-lg border px-3 py-2 text-sm font-medium", cls)}
     >
       {children}
     </div>
@@ -134,7 +134,7 @@ export function StatCard({
     <div
       className={cn(
         "h-full rounded-xl p-4",
-        appearance === "soft" ? cn("border-2 border-border", TONES[tone].soft) : TONES[tone].solid,
+        appearance === "soft" ? cn("border border-border", TONES[tone].soft) : TONES[tone].solid,
       )}
     >
       <p className="text-sm font-semibold opacity-90">{label}</p>

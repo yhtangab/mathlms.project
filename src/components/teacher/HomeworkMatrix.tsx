@@ -258,9 +258,7 @@ export function HomeworkMatrix({
             );
             if (fallback) throw new Error(fallback.message);
           } else {
-            toast.message(
-              "Saved. Streak coins are added once 0007_homework.sql has been run.",
-            );
+            toast.message("Saved. Streak coins are added once 0007_homework.sql has been run.");
           }
         }
         await refresh();
@@ -533,8 +531,7 @@ export function HomeworkMatrix({
         <div className="mb-3">
           <Notice tone="info">
             The full class list is not available to this account yet. Run
-            supabase/sql/0007_homework.sql in the Supabase SQL Editor, then sign in
-            again.
+            supabase/sql/0007_homework.sql in the Supabase SQL Editor, then sign in again.
           </Notice>
         </div>
       ) : null}

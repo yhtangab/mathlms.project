@@ -1,3 +1,4 @@
+-- After running this file again, run 0019_gacha.sql again: it redefines coin_balance() and student_coin_totals.
 -- Shop: items, purchases, one look per purchase, separate titles, avatars, and a second title.
 -- Replaces the shop parts of the old 0011, 0015 and 0017. Run after 0010 and 0011.
 -- Safe to run more than once. Existing prices are left alone.
