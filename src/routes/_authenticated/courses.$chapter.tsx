@@ -28,6 +28,7 @@ import {
   splitByDue,
 } from "@/lib/homework";
 import { strandOfChapter } from "@/lib/gamification/catalog";
+import { buildsOn, leadsTo } from "@/lib/gamification/chapter-map";
 import { chapterTone } from "@/lib/tones";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -115,7 +116,7 @@ function ChapterPage() {
         to="/courses"
         className="inline-flex items-center gap-1 text-sm font-bold text-muted-foreground hover:text-primary"
       >
-        <ArrowLeft className="h-4 w-4" /> All chapters
+        <ArrowLeft className="h-4 w-4" /> Back to the star chart
       </Link>
       <div className="mt-3">
         <PageHeader
@@ -138,6 +139,46 @@ function ChapterPage() {
       </div>
       {strandOfChapter(c.id) ? (
         <p className="mt-2 text-xs text-muted-foreground">{strandOfChapter(c.id)?.label}</p>
+      ) : null}
+      {buildsOn(c.id).length > 0 || leadsTo(c.id).length > 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {buildsOn(c.id).length > 0 ? (
+            <>
+              Builds on{" "}
+              {buildsOn(c.id).map((l, i) => (
+                <span key={l.from}>
+                  {i > 0 ? ", " : ""}
+                  <Link
+                    to="/courses/$chapter"
+                    params={{ chapter: String(l.from) }}
+                    className="font-bold text-primary hover:underline"
+                  >
+                    Chapter {l.from}
+                  </Link>
+                </span>
+              ))}
+              .{" "}
+            </>
+          ) : null}
+          {leadsTo(c.id).length > 0 ? (
+            <>
+              Leads to{" "}
+              {leadsTo(c.id).map((l, i) => (
+                <span key={l.to}>
+                  {i > 0 ? ", " : ""}
+                  <Link
+                    to="/courses/$chapter"
+                    params={{ chapter: String(l.to) }}
+                    className="font-bold text-primary hover:underline"
+                  >
+                    Chapter {l.to}
+                  </Link>
+                </span>
+              ))}
+              .
+            </>
+          ) : null}
+        </p>
       ) : null}
 
       <section aria-label="Progress" className="mt-6 grid gap-4 sm:grid-cols-3">

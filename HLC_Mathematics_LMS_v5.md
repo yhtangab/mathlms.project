@@ -132,7 +132,7 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 | 路徑                | 誰用             | 重點                                                                                   |
 | ------------------- | ---------------- | -------------------------------------------------------------------------------------- |
 | `/dashboard`        | 學生             | 學期分、CA 細項、雷達圖、箱形圖、測驗走勢、功課、最近獎勵                              |
-| `/courses`          | 學生             | 13 章。章節進度：影片 40 / self-check 40 / CQ 20                                       |
+| `/courses`          | 學生             | 13 章的星圖，另有清單。沒有章會鎖。視圖記在 `localStorage` 鍵 `hlc-chapters-view`。進度：影片 40 / self-check 40 / CQ 20 |
 | `/homework`         | 兩邊             | 學生看自己的功課同考試日期；老師發功課、點名冊、Send emails、Exam/Quiz date            |
 | `/leaderboard`      | 兩邊             | 學生 Top 10；老師完整排名。外觀來自已裝備的 cosmetics                                  |
 | `/shop`             | 兩邊             | Looks + Privileges and gifts。分頁見 2.4                                               |
@@ -146,6 +146,10 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 | `/api/cron/publish` | 只給 Vercel Cron | 午夜 Publish                                                                           |
 
 登入頁同回復頁可以 SSR。登入後的頁在 client-only 的 `_authenticated` layout，避免 session 重新導向循環。
+
+### 章節星圖
+
+連線同位置在 `src/lib/gamification/chapter-map.ts`。實線是「需要前面的章」，虛線是「有幫助」。一顆星是 ready，當它需要的章（只計實線）每章至少做完 50%。「helps」不會拖住後面的章。S3 的五個標記只是標籤，沒有頁。`CHAPTERS` 加了新章，就要同時加進 `MAP_NODES`，否則 `chapter-map.test.ts` 會失敗。
 
 ---
 
