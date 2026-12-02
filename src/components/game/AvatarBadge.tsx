@@ -186,14 +186,6 @@ export function AvatarBadge({
           avatar.emoji
         )}
       </span>
-      {frame.style === "gold" && size !== "sm" ? (
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full bg-gold text-[11px] shadow-coin"
-        >
-          🧭
-        </span>
-      ) : null}
       <span className="sr-only">{avatar.name}</span>
     </span>
   );

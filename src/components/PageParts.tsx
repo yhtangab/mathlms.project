@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
-import { BannerFrame, SceneBookAndQuill } from "@/components/game/rpg-kit";
-import { bannerArt } from "@/lib/art";
-import { STUDENT_NAV, TEACHER_NAV, type NavItem } from "@/lib/nav";
+import { Constellation, SceneDeepField } from "@/components/game/space-kit";
 import { TONES, toneForPath, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
@@ -11,19 +8,10 @@ function usePathname(): string {
   return useRouterState({ select: (state) => state.location.pathname });
 }
 
-/** The navigation icon of the page being shown, used as the faint drawing in its banner. */
-function iconForPath(pathname: string): LucideIcon | null {
-  const all: readonly NavItem[] = [...STUDENT_NAV, ...TEACHER_NAV];
-  for (const item of all) {
-    if (item.status !== "live") continue;
-    if (pathname === item.to || pathname.startsWith(`${item.to}/`)) return item.icon;
-  }
-  return null;
-}
-
 /**
- * The banner at the top of every page: the page's own colour, trimmed in gold, with the
- * page's icon drawn large and faint on the right.
+ * The banner at the top of every page: a strip of deep space tinted in the page's colour, with a
+ * small constellation that is always the same for that page.
+ * `framed`, or a `scene`, makes the tall version: a black hole by default, or the scene passed.
  * Chips placed in `actions` should use the class "ac-chip-onbanner".
  */
 export function PageHeader({
@@ -32,53 +20,45 @@ export function PageHeader({
   actions,
   tone,
   eyebrow,
-  icon,
   framed = false,
+  scene,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   tone?: Tone;
   eyebrow?: string;
-  /** Overrides the faint drawing. Without it, the page's navigation icon is used. */
-  icon?: LucideIcon;
-  /** Draws the carved frame even when no painted banner has been added. */
   framed?: boolean;
+  /** A full-bleed drawing for the tall banner, e.g. <SceneStation />. */
+  scene?: ReactNode;
 }) {
   const pathname = usePathname();
-  const picture = bannerArt(pathname);
-  if (picture || framed) {
+  const style = TONES[tone ?? toneForPath(pathname)];
+  if (framed || scene !== undefined) {
     return (
-      <div className="pt-4">
-        <BannerFrame
-          art={picture ? <img src={picture} alt="" /> : <SceneBookAndQuill />}
-          title={<h1 className="contents">{title}</h1>}
-        >
+      <header className={cn("sx-hero", style.tone)}>
+        <div className="sx-hero-scene" aria-hidden="true">
+          {scene ?? <SceneDeepField seed={pathname} />}
+        </div>
+        <div className="sx-hero-body">
           {eyebrow ? <p className="ac-banner-eyebrow">{eyebrow}</p> : null}
-          <div className="flex flex-wrap items-end gap-3">
-            {description ? <p className="mr-auto max-w-xl text-sm">{description}</p> : null}
-            {actions ? (
-              <div className="ac-tone-gold flex flex-wrap items-center gap-2">{actions}</div>
-            ) : null}
-          </div>
-        </BannerFrame>
-      </div>
+          <h1 className="sx-hero-title">{title}</h1>
+          {description ? <p className="sx-hero-text">{description}</p> : null}
+          {actions ? <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+      </header>
     );
   }
-  const style = TONES[tone ?? toneForPath(pathname)];
-  const Art = icon ?? iconForPath(pathname);
   return (
     <header className={cn("ac-banner px-6 py-5 md:px-7 md:py-6", style.tone)}>
-      {Art ? (
-        <div className="ac-banner-art" aria-hidden="true">
-          <Art strokeWidth={1.2} />
-        </div>
-      ) : null}
+      <div className="ac-banner-art" aria-hidden="true">
+        <Constellation seed={pathname} />
+      </div>
       <div className="ac-banner-body flex flex-wrap items-end gap-3">
-        <div className="mr-auto min-w-0">
+        <div className="mr-auto min-w-0 max-w-2xl">
           {eyebrow ? <p className="ac-banner-eyebrow">{eyebrow}</p> : null}
           <h1 className="ac-banner-title">{title}</h1>
-          {description ? <p className="mt-1.5 text-sm opacity-95">{description}</p> : null}
+          {description ? <p className="ac-banner-text">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -86,7 +66,7 @@ export function PageHeader({
   );
 }
 
-/** A sheet of parchment with a fine double rule and an optional title bar. */
+/** A plain surface with a 1px border and an optional title bar. */
 export function Panel({
   title,
   description,
@@ -120,7 +100,7 @@ export function Panel({
               </h2>
             ) : null}
             {description ? (
-              <p className={cn("mt-0.5 text-xs text-muted-foreground", title ? "pl-[19px]" : "")}>
+              <p className={cn("mt-0.5 text-xs text-muted-foreground", title ? "pl-[17px]" : "")}>
                 {description}
               </p>
             ) : null}
@@ -128,12 +108,12 @@ export function Panel({
           {actions}
         </div>
       ) : null}
-      <div className={bodyClassName ?? "px-[22px] py-5"}>{children}</div>
+      <div className={bodyClassName ?? "px-5 py-5"}>{children}</div>
     </section>
   );
 }
 
-/** A section heading on a strip of cloth. Wood-brown unless a tone is given. */
+/** A section heading: a small star in the tone, the words, then a fading line. */
 export function Ribbon({
   children,
   tone,
@@ -146,7 +126,7 @@ export function Ribbon({
   return <h2 className={cn("ac-ribbon", tone ? TONES[tone].tone : null, className)}>{children}</h2>;
 }
 
-/** The round gold coin with an M. `size` "lg" is the big one on the Shop balance bar. */
+/** The round gold coin with an M. `size` "lg" is the big one on the Shop balance. */
 export function Coin({ size, className }: { size?: "lg"; className?: string }) {
   return (
     <span
@@ -205,7 +185,7 @@ export function StatCard({
     >
       <p
         className={cn(
-          "text-xs font-bold uppercase tracking-wider",
+          "text-xs font-semibold",
           appearance === "soft" ? TONES[tone].text : "opacity-90",
         )}
       >

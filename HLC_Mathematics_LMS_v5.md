@@ -157,8 +157,8 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 - React 19、TypeScript、Vite 8、TanStack Start 1.168 + TanStack Router。SSR 入口 `src/server.ts`。
 - Tailwind CSS v4、Radix / shadcn、Lucide、Sonner、Recharts、KaTeX、SheetJS（`xlsx`）、GSAP、Three（抽球機）。
-- 外觀（Academy）：羊皮紙底、墨棕色字、寶石色橫額鑲金邊、夜空導航欄（星星、新月、金圓章）。標題用 Lora，其餘用 Source Sans 3，兩套都在 `src/routes/__root.tsx` 用 `<link>`，不要在 CSS `@import` 遠端網址。手工表面用 `src/styles.css` 的 `ac-` class，它們放在 `@layer components`，Tailwind utility 仍然可以蓋過。漸變只在同一色相內，由淺到深。介面不要 emoji，也不要用任何電影或書的角色、名字或圖。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
-- 雕木零件在 `src/components/game/rpg-kit.tsx`，class 以 `rk-` 開頭，顏色是 `--rk-*`。畫好的圖是可選的，列在 `src/lib/art.ts`。沒有圖的頁也要看起來完整。
+- 外觀（Observatory，Batch 6）：深空主題。導航欄、頁面橫額、章節星圖、抽卡台、商店太空站都是深空面板（星塵、星座、黑洞、蟲洞、太空站）；內容卡片是乾淨的淺色卡（暗色模式是深色卡），1px 細邊，少陰影。字體：全站 Archivo（標題用較闊的 wdth），分數、價錢、百分比用 JetBrains Mono，兩套都在 `src/routes/__root.tsx` 用 `<link>` 載入，不要在 CSS `@import` 遠端網址。手工表面用 `src/styles.css` 的 `ac-` class（沿用舊名）同 `sx-` class，全部放在 `@layer components`，Tailwind utility 仍然可以蓋過。漸變只在同一色相內。介面不要 emoji，不要魔法、羊皮紙、木紋元素，也不要用任何電影或書的角色、名字或圖。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
+- 太空零件在 `src/components/game/space-kit.tsx`：`ProgressTrack`（全站進度條）、`NavOrb`、`OrbitMark`、`Constellation`（每頁固定的星座）、`SceneDeepField`（黑洞）、`SceneStation`（商店太空站）、`Wormhole`（抽卡）。全部是 SVG/CSS，沒有圖檔。顏色用 `--space-*` token，深空面板在光同暗模式都一樣。
 - 檢查：`npm run test`（Vitest）、`npm run lint`。格式：Prettier，雙引號、分號、trailing comma、`printWidth: 100`。
 - 介面：`AppShell`、`PageHeader`、`Panel`、`Ribbon`、`Coin`、`Notice`（`src/components/PageParts.tsx`）。顏色用 `src/styles.css` 的 token，不要在頁面寫未註冊的 hex。
 - 新路由檔放 `src/routes/`。不要手改 `src/routeTree.gen.ts`；`npm run dev` 或 build 會再生。

@@ -13,7 +13,7 @@ import {
   type MapNode,
   type MapState,
 } from "@/lib/gamification/chapter-map";
-import { WoodBar } from "@/components/game/rpg-kit";
+import { ProgressTrack } from "@/components/game/space-kit";
 import { CHAPTER_MAP_CSS } from "./chapter-map-css";
 
 /** What the map needs to know about one chapter. */
@@ -387,7 +387,12 @@ export function ChapterMap({
             {STATE_LABEL[state]}
             {next === chapter.id ? " · suggested next" : ""}
           </p>
-          <WoodBar key={chapter.id} value={chapter.percent} label="Chapter progress" />
+          <ProgressTrack
+            key={chapter.id}
+            value={chapter.percent}
+            label="Chapter progress"
+            tone="gold"
+          />
           <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--muted-foreground)" }}>
             {chapter.percent}% ·{" "}
             {chapter.parts.map((p) => `${p.label} ${p.done}/${p.total}`).join(" · ")}
@@ -438,14 +443,7 @@ export function ChapterMap({
 
           <button
             type="button"
-            className="rk-btn"
-            style={{
-              marginTop: 20,
-              width: "100%",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
+            className="ac-btn ac-btn-gold mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg text-[15px] font-bold"
             onClick={() => open(chapter.id)}
             disabled={launching !== null}
           >

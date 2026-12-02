@@ -31,9 +31,9 @@ export interface CardDef {
 export const RARITY_ORDER: readonly CardRarity[] = ["SSR", "SR", "R"];
 
 export const RARITY_INFO: Record<CardRarity, { label: string; odds: number }> = {
-  SSR: { label: "Legend", odds: 0.03 },
-  SR: { label: "Rare", odds: 0.17 },
-  R: { label: "Classic", odds: 0.8 },
+  SSR: { label: "Supernova", odds: 0.03 },
+  SR: { label: "Nebula", odds: 0.17 },
+  R: { label: "Star", odds: 0.8 },
 };
 
 /** The same numbers as draw_gacha() in supabase/sql/0019_gacha.sql. Change both together. */

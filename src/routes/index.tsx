@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { SceneDeepField } from "@/components/game/space-kit";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/app-store";
 import { DEMO_EMAIL } from "@/lib/data";
@@ -41,13 +42,11 @@ function isReturningFromGoogle(): boolean {
 }
 
 /** Four big flat shapes behind the sign-in card. */
+/** The deep field behind the sign-in card. */
 function Shapes() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <span className="absolute -left-12 top-16 h-32 w-32 rotate-45 rounded-3xl bg-sky/85 md:h-44 md:w-44" />
-      <span className="absolute -bottom-16 left-10 h-36 w-36 rounded-full bg-gold/90 md:left-28 md:h-48 md:w-48" />
-      <span className="absolute -right-10 top-20 h-36 w-36 bg-berry/90 [clip-path:polygon(50%_0%,100%_100%,0%_100%)] md:h-52 md:w-52" />
-      <span className="absolute -bottom-14 -right-6 h-32 w-32 -rotate-12 rounded-3xl bg-success/90 md:h-44 md:w-44" />
+      <SceneDeepField seed="sign-in" />
     </div>
   );
 }

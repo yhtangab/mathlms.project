@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader } from "@/components/PageParts";
 import { BadgeIcon } from "@/components/game/BadgeIcon";
-import { WoodBar } from "@/components/game/rpg-kit";
+import { ProgressTrack } from "@/components/game/space-kit";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-store";
@@ -144,8 +144,9 @@ function BadgesPage() {
                     : `Next: ${b.next} for ${TIER_NAMES[b.tier + 1] ?? ""}`}
                 </span>
               </div>
-              <WoodBar
+              <ProgressTrack
                 className="mt-1"
+                tone="sky"
                 value={Math.round(b.progress * 100)}
                 label="Badge progress"
               />

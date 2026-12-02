@@ -13,7 +13,7 @@ const buttonVariants = cva(
         destructive: "ac-btn ac-btn-danger",
         outline: "ac-btn-plain",
         secondary: "ac-btn-plain",
-        wood: "rk-btn",
+        gold: "ac-btn ac-btn-gold",
         ghost: "hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
 import { MathText } from "@/components/game/MathText";
-import { Guide } from "@/components/game/Mascot";
+import { OrbitMark } from "@/components/game/space-kit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
@@ -607,8 +607,8 @@ function StudentVault() {
         ) : shown.length === 0 ? (
           mistakes.length === 0 ? (
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <div className="rk-plate h-40 w-40">
-                <Guide size={130} />
+              <div className="sx-viewport grid h-40 w-40 place-items-center">
+                <OrbitMark size={96} />
               </div>
               <p className="text-sm text-muted-foreground">
                 No mistakes logged yet. Add the next one you make in a quiz!

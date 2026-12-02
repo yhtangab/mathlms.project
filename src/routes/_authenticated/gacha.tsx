@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { DrawStage } from "@/components/gacha/DrawStage";
 import { CardBack, GachaCard, GachaStyles } from "@/components/gacha/GachaCard";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
-import { MysteryChest, WoodBar } from "@/components/game/rpg-kit";
-import { ART } from "@/lib/art";
+import { ProgressTrack, Wormhole } from "@/components/game/space-kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,11 +23,13 @@ import {
   summarizeCollection,
   type CardDef,
   type CardKind,
+  type CardRarity,
   type DrawRow,
   type DrawnCard,
 } from "@/lib/gamification/cards";
 import { isMockStudentId } from "@/lib/gamification/mock-data";
 import { displayCoins } from "@/lib/gamification/rules";
+
 export const Route = createFileRoute("/_authenticated/gacha")({
   head: () => ({
     meta: [
@@ -44,11 +45,17 @@ export const Route = createFileRoute("/_authenticated/gacha")({
 });
 
 type KindFilter = "all" | CardKind;
+type RarityFilter = "all" | CardRarity;
 
-const FILTERS: { id: KindFilter; label: string }[] = [
+const KIND_FILTERS: { id: KindFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "mathematician", label: "Mathematicians" },
   { id: "formula", label: "Formulas" },
+];
+
+const RARITY_FILTERS: { id: RarityFilter; label: string }[] = [
+  { id: "all", label: "Any rarity" },
+  ...RARITY_ORDER.map((r) => ({ id: r, label: r })),
 ];
 
 const SETUP_MESSAGE =
@@ -115,7 +122,8 @@ function GachaPage() {
   const [sandboxRows, setSandboxRows] = useState<DrawRow[]>([]);
   const [stage, setStage] = useState<{ cards: DrawnCard[]; count: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [filter, setFilter] = useState<KindFilter>("all");
+  const [kind, setKind] = useState<KindFilter>("all");
+  const [rarity, setRarity] = useState<RarityFilter>("all");
   const [openCard, setOpenCard] = useState<CardDef | null>(null);
 
   const rows = live ? query.data?.rows : sandboxRows;
@@ -127,7 +135,14 @@ function GachaPage() {
   const setupError = live && query.error ? SETUP_MESSAGE : null;
   const pity = pityLeft(collection);
   const ownedCount = catalogue ? CARDS.length : collection.owned.size;
-  const shown = CARDS.filter((c) => filter === "all" || c.kind === filter);
+  const shown = CARDS.filter(
+    (c) => (kind === "all" || c.kind === kind) && (rarity === "all" || c.rarity === rarity),
+  );
+  const total = (r: CardRarity) => CARDS.filter((c) => c.rarity === r).length;
+  const held = (r: CardRarity) =>
+    catalogue ? total(r) : CARDS.filter((c) => c.rarity === r && collection.owned.has(c.id)).length;
+  const blocked = busy || catalogue || !deckOpen || setupError !== null;
+  const canAfford = (count: number) => practice || balance >= price * count;
 
   const draw = async (count: number) => {
     if (busy) return;
@@ -165,19 +180,19 @@ function GachaPage() {
     }
   };
 
-  const drawButton = (count: number, variant: "default" | "outline" | "wood") => {
+  const drawButton = (count: number, variant: "gold" | "outline") => {
     const cost = price * count;
-    const short = !practice && balance < cost;
+    const short = !canAfford(count);
     return (
       <Button
         size="lg"
         variant={variant}
-        disabled={busy || catalogue || !deckOpen || setupError !== null || short}
+        disabled={blocked || short}
         onClick={() => void draw(count)}
         className="min-w-44"
       >
         {short
-          ? `${cost - balance} more needed`
+          ? `${cost - balance} more MC needed`
           : practice
             ? `Try ${count} (not saved)`
             : `Draw ${count} for ${cost} MC`}
@@ -186,19 +201,26 @@ function GachaPage() {
   };
 
   const again = stage?.count ?? 1;
-  const canAgain =
-    deckOpen && setupError === null && (practice || balance >= price * again) && !catalogue;
+  const canAgain = deckOpen && setupError === null && canAfford(again) && !catalogue;
+  const portalHint = catalogue
+    ? "Preview a student to try a draw"
+    : !deckOpen
+      ? "The deck is closed for now"
+      : setupError
+        ? "Card draws are not set up yet"
+        : canAfford(1)
+          ? "Tap the wormhole to draw one card"
+          : `${price - balance} more MC for one card`;
 
   return (
     <AppShell>
       <GachaStyles />
       <PageHeader
-        framed
         title="Card Album"
-        description="Spend Math Coins to draw mathematician and formula cards. Collect all 30."
+        description="Thirty mathematician and formula cards. Spend Math Coins to draw them."
         actions={
           <span className="ac-chip-onbanner tabular-nums">
-            {ownedCount} / {CARDS.length} collected
+            {ownedCount} of {CARDS.length} collected
           </span>
         }
       />
@@ -219,84 +241,88 @@ function GachaPage() {
 
       <section
         aria-label="Draw cards"
-        className="ac-panel mt-6 grid items-center gap-8 p-6 md:grid-cols-[220px_minmax(0,1fr)] md:p-8"
+        className="ac-panel mt-6 grid items-center gap-6 p-5 sm:p-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:p-8"
       >
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="gc-deck mx-auto my-4"
-            style={{ "--gc-w": "150px" } as CSSProperties}
-            aria-hidden="true"
-          >
-            <CardBack />
-            <CardBack />
-            <CardBack />
-          </div>
+        <div className="mx-auto flex w-full max-w-[300px] flex-col items-center gap-3">
           <button
             type="button"
+            className="sx-portal"
             aria-label="Draw one card"
-            className="rounded-lg disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={
-              busy ||
-              catalogue ||
-              !deckOpen ||
-              setupError !== null ||
-              (!practice && balance < price)
-            }
+            disabled={blocked || !canAfford(1)}
             onClick={() => void draw(1)}
           >
-            {ART.chest.closed && ART.chest.open ? (
-              <img
-                src={busy || stage !== null ? ART.chest.open : ART.chest.closed}
-                alt=""
-                width={150}
-                height={135}
-              />
-            ) : (
-              <MysteryChest size={150} open={busy || stage !== null} />
-            )}
+            <Wormhole fast={busy || stage !== null} />
           </button>
+          <p className="sx-label text-center">{portalHint}</p>
         </div>
+
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">Draw from the deck</h2>
+          <h2 className="text-xl font-bold">Draw from the deep field</h2>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            Each card shows a mathematician or a formula, with a drawing and a short story. A copy
-            of a card you already own is counted in your album.
+            Each card is a mathematician or a formula, with a drawing and a short story. A copy of a
+            card you already own is still counted in your album and gives 5 EXP.
           </p>
-          <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-sm">
-            {RARITY_ORDER.map((r) => (
-              <div key={r} className="ac-well px-3 py-2">
-                <dt>
-                  <span className="rk-pill" data-rarity={r}>
+
+          <div className="mt-5 max-w-md">
+            <div
+              className="sx-odds"
+              role="img"
+              aria-label={`Chances: ${RARITY_ORDER.map((r) => `${r} ${Math.round(RARITY_INFO[r].odds * 100)}%`).join(", ")}`}
+            >
+              {RARITY_ORDER.map((r) => (
+                <span key={r} data-rarity={r} style={{ flexGrow: RARITY_INFO[r].odds }} />
+              ))}
+            </div>
+            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+              {RARITY_ORDER.map((r) => (
+                <li key={r} className="flex items-center gap-2">
+                  <span className="sx-rarity" data-rarity={r}>
                     {r}
                   </span>
-                </dt>
-                <dd className="mt-0.5 text-lg font-bold tabular-nums">
-                  {Math.round(RARITY_INFO[r].odds * 100)}%
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {drawButton(1, "wood")}
+                  <span className="text-muted-foreground">{RARITY_INFO[r].label}</span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {Math.round(RARITY_INFO[r].odds * 100)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {catalogue ? null : (
+            <div className="mt-5 grid max-w-md gap-4">
+              <ProgressTrack
+                tone="sky"
+                value={((GACHA_RULES.srPity - pity.sr) / (GACHA_RULES.srPity - 1)) * 100}
+                caption="SR or better guaranteed"
+                detail={`within ${pity.sr} ${pity.sr === 1 ? "draw" : "draws"}`}
+                label="Progress to a guaranteed SR"
+              />
+              <ProgressTrack
+                tone="gold"
+                value={((GACHA_RULES.ssrPity - pity.ssr) / (GACHA_RULES.ssrPity - 1)) * 100}
+                caption="SSR guaranteed"
+                detail={`within ${pity.ssr} ${pity.ssr === 1 ? "draw" : "draws"}`}
+                label="Progress to a guaranteed SSR"
+              />
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            {drawButton(1, "gold")}
             {drawButton(GACHA_RULES.multiCount, "outline")}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             {deckOpen ? (
               <>
-                You have <span className="font-bold text-foreground">{balance} MC</span>. Drawing{" "}
-                {GACHA_RULES.multiCount} always gives at least one SR or better.
+                You have{" "}
+                <span className="font-mono font-semibold text-foreground">{balance} MC</span>. A
+                draw of {GACHA_RULES.multiCount} always includes at least one SR or better.
               </>
             ) : (
               "Your teacher has closed the deck for now."
             )}
+            {practice ? " Preview only: nothing is saved and no Math Coins are spent." : null}
           </p>
-          {catalogue ? null : (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Guaranteed SR or better within {pity.sr} {pity.sr === 1 ? "draw" : "draws"}, and SSR
-              within {pity.ssr}.{" "}
-              {practice ? "Preview only: nothing is saved and no Math Coins are spent." : null}
-            </p>
-          )}
         </div>
       </section>
 
@@ -305,74 +331,106 @@ function GachaPage() {
         title="Album"
         description={`${ownedCount} of ${CARDS.length} collected`}
         actions={
-          <div role="tablist" aria-label="Card type" className="ac-seg">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.id}
-                aria-pressed={filter === f.id}
-                onClick={() => setFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex max-w-full flex-wrap gap-2">
+            <div role="group" aria-label="Card type" className="ac-seg">
+              {KIND_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={kind === f.id}
+                  onClick={() => setKind(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <div role="group" aria-label="Rarity" className="ac-seg">
+              {RARITY_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={rarity === f.id}
+                  onClick={() => setRarity(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         }
       >
-        <WoodBar
-          className="mb-5"
+        <ProgressTrack
+          className="mb-4"
+          tone="green"
           value={(ownedCount / CARDS.length) * 100}
           label="Album progress"
         />
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {shown.map((card) => {
-            const owned = collection.owned.get(card.id);
-            if (!owned && !catalogue) {
+        <ul className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {RARITY_ORDER.map((r) => (
+            <li key={r} className="flex items-center gap-2">
+              <span className="sx-rarity" data-rarity={r}>
+                {r}
+              </span>
+              <span className="font-mono tabular-nums">
+                {held(r)} / {total(r)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {shown.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No cards match these filters.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {shown.map((card) => {
+              const owned = collection.owned.get(card.id);
+              if (!owned && !catalogue) {
+                return (
+                  <li key={card.id}>
+                    <div className="gc-cell">
+                      <CardBack dim no={card.no} rarity={card.rarity} />
+                    </div>
+                    <span className="sr-only">
+                      Card {card.no}, {card.rarity}, not collected yet
+                    </span>
+                  </li>
+                );
+              }
               return (
-                <li key={card.id}>
-                  <div className="gc-cell">
-                    <CardBack dim no={card.no} rarity={card.rarity} />
-                  </div>
-                  <span className="sr-only">
-                    Card {card.no}, {card.rarity}, not collected yet
-                  </span>
+                <li key={card.id} className="gc-cell-wrap">
+                  <button
+                    type="button"
+                    className="gc-cell"
+                    onClick={() => setOpenCard(card)}
+                    aria-label={`${card.name}, ${card.rarity}. Open the card.`}
+                  >
+                    <GachaCard card={card} />
+                  </button>
+                  {owned && owned.copies > 1 ? (
+                    <span className="gc-copies">×{owned.copies}</span>
+                  ) : null}
                 </li>
               );
-            }
-            return (
-              <li key={card.id} className="gc-cell-wrap">
-                <button
-                  type="button"
-                  className="gc-cell"
-                  onClick={() => setOpenCard(card)}
-                  aria-label={`${card.name}, ${card.rarity}. Open the card.`}
-                >
-                  <GachaCard card={card} />
-                </button>
-                {owned && owned.copies > 1 ? (
-                  <span className="gc-copies">×{owned.copies}</span>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+            })}
+          </ul>
+        )}
       </Panel>
 
       <Dialog open={openCard !== null} onOpenChange={(open) => (open ? null : setOpenCard(null))}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
           {openCard ? (
             <div className="grid items-start gap-6 sm:grid-cols-[auto_minmax(0,1fr)]">
               <div className="mx-auto">
                 <GachaCard card={openCard} width="min(280px, 70vw)" foil />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  No. {String(openCard.no).padStart(2, "0")} · {openCard.rarity} ·{" "}
-                  {RARITY_INFO[openCard.rarity].label}
+                <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <span className="font-mono">No. {String(openCard.no).padStart(2, "0")}</span>
+                  <span className="sx-rarity" data-rarity={openCard.rarity}>
+                    {openCard.rarity}
+                  </span>
+                  <span>{RARITY_INFO[openCard.rarity].label}</span>
                 </p>
-                <DialogTitle className="mt-1 text-2xl font-bold">{openCard.name}</DialogTitle>
+                <DialogTitle className="mt-2 text-2xl font-bold">{openCard.name}</DialogTitle>
                 <p className="mt-0.5 text-sm text-muted-foreground">{openCard.caption}</p>
                 <DialogDescription className="mt-4 text-base leading-relaxed text-foreground">
                   {openCard.story}

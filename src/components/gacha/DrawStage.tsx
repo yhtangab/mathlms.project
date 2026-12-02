@@ -1,29 +1,39 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Wormhole } from "@/components/game/space-kit";
 import type { DrawnCard } from "@/lib/gamification/cards";
 import { CardBack, GachaCard } from "./GachaCard";
 
 type SlotState = "down" | "charging" | "up";
 
-/** How long an SSR card trembles before it turns. Matches the charging rule in gacha-css.ts. */
+/** How long the wormhole takes to open before the cards come out. Matches gc-warp-open. */
+const WARP_MS = 900;
+/** How long an SSR card is pulled in before it turns. Matches the charging rule in gacha-css.ts. */
 const CHARGE_MS = 700;
 /** The gap between cards when "Reveal all" turns them one after another. */
 const STEP_MS = 340;
 /** How long the last card takes to finish turning before the buttons appear. */
 const SETTLE_MS = 900;
 
-function Rays() {
+function reducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** Six long diffraction spikes and two short ones, as a bright star shows in a telescope photo. */
+function Spikes() {
   return (
     <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-      <g stroke="currentColor" strokeLinecap="round">
-        {Array.from({ length: 36 }, (_, i) => (
-          <line
-            key={i}
-            x1={0}
-            y1={i % 2 === 0 ? -30 : -44}
-            x2={0}
-            y2={i % 3 === 0 ? -98 : -84}
-            strokeWidth={i % 2 === 0 ? 0.5 : 0.3}
-            transform={`rotate(${i * 10})`}
+      <g fill="currentColor">
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <path key={a} d="M0 -98 L2.2 -8 L0 0 L-2.2 -8 Z" transform={`rotate(${a})`} />
+        ))}
+        {[90, 270].map((a) => (
+          <path
+            key={a}
+            d="M0 -46 L1.2 -6 L0 0 L-1.2 -6 Z"
+            transform={`rotate(${a})`}
+            opacity={0.7}
           />
         ))}
       </g>
@@ -32,8 +42,8 @@ function Rays() {
 }
 
 /**
- * The full-screen draw: the cards are dealt face down, and each turns over when it is tapped.
- * It only shows cards the server has already given; closing it early loses nothing.
+ * The full-screen draw: a wormhole opens, the cards fly out face down, and each turns over when
+ * it is tapped. It only shows cards the server has already given; closing it early loses nothing.
  */
 export function DrawStage({
   cards,
@@ -51,6 +61,8 @@ export function DrawStage({
   note?: string;
 }) {
   const [states, setStates] = useState<SlotState[]>(() => cards.map(() => "down"));
+  /** False while the wormhole is opening; the cards come out when this turns true. */
+  const [open, setOpen] = useState<boolean>(reducedMotion);
   /** True once the last card has finished turning; the buttons wait for this. */
   const [settled, setSettled] = useState(false);
   const timers = useRef<number[]>([]);
@@ -65,13 +77,12 @@ export function DrawStage({
     setStates((prev) => (prev[index] === from ? prev.map((s, i) => (i === index ? to : s)) : prev));
   }, []);
 
-  /** Turns one face-down card over. An SSR card trembles first. */
+  /** Turns one face-down card over. An SSR card is pulled in first. */
   const reveal = useCallback(
     (index: number) => {
       const drawn = cards[index];
       if (!drawn) return;
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (drawn.card.rarity === "SSR" && !still) {
+      if (drawn.card.rarity === "SSR" && !reducedMotion()) {
         step(index, "down", "charging");
         later(() => step(index, "charging", "up"), CHARGE_MS);
       } else {
@@ -95,6 +106,12 @@ export function DrawStage({
   const anyDown = states.some((s) => s === "down");
 
   useEffect(() => {
+    if (open) return;
+    const t = window.setTimeout(() => setOpen(true), WARP_MS);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     stage.current?.focus();
@@ -113,34 +130,44 @@ export function DrawStage({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || !open) return;
       if (anyDown) revealAll();
       else if (settled) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [anyDown, onClose, revealAll, settled]);
+  }, [anyDown, onClose, open, revealAll, settled]);
 
   const single = cards.length === 1 ? cards[0] : undefined;
   const newCount = cards.filter((c) => c.isNew).length;
+  const centre = (cards.length - 1) / 2;
+  const title = !open
+    ? "Opening the wormhole"
+    : settled
+      ? newCount > 0
+        ? `${newCount} new for your album`
+        : "Already in your album"
+      : cards.length === 1
+        ? "Tap the card"
+        : "Tap each card";
 
   return (
     <div
       ref={stage}
       tabIndex={-1}
       className="gc-stage"
+      data-open={open}
       role="dialog"
       aria-modal="true"
       aria-label="Card draw"
     >
+      <div className="gc-warp" aria-hidden="true">
+        <div className="gc-warp-inner">
+          <Wormhole fast={!settled} />
+        </div>
+      </div>
       <p className="gc-stage-title" aria-live="polite">
-        {settled
-          ? newCount > 0
-            ? `${newCount} new for your album`
-            : "Already in your album"
-          : cards.length === 1
-            ? "Tap the card"
-            : "Tap each card"}
+        {title}
       </p>
       <div className="gc-row" data-count={cards.length === 1 ? 1 : 5}>
         {cards.map((drawn, i) => {
@@ -149,28 +176,28 @@ export function DrawStage({
             <div
               key={i}
               role="button"
-              tabIndex={0}
+              tabIndex={open ? 0 : -1}
               className="gc-slot"
               data-state={state}
               data-rarity={drawn.card.rarity}
-              style={{ "--i": i } as CSSProperties}
+              style={{ "--i": i, "--dx": centre - i } as CSSProperties}
               aria-label={
                 state === "up"
                   ? `${drawn.card.name}, ${drawn.card.rarity}${drawn.isNew ? ", new" : ", copy"}`
                   : `Card ${i + 1} of ${cards.length}, face down. Turn it over.`
               }
               onClick={() => {
-                if (state === "down") reveal(i);
+                if (open && state === "down") reveal(i);
               }}
               onKeyDown={(e) => {
-                if ((e.key === "Enter" || e.key === " ") && state === "down") {
+                if ((e.key === "Enter" || e.key === " ") && open && state === "down") {
                   e.preventDefault();
                   reveal(i);
                 }
               }}
             >
               <span className="gc-rays">
-                <Rays />
+                <Spikes />
               </span>
               <span className="gc-ring" />
               <span className="gc-ring" />
@@ -191,7 +218,7 @@ export function DrawStage({
       </div>
       {single && settled ? <p className="gc-story">{single.card.story}</p> : null}
       <div className="gc-actions">
-        {anyDown && cards.length > 1 ? (
+        {open && anyDown && cards.length > 1 ? (
           <button type="button" className="gc-btn" onClick={revealAll}>
             Reveal all
           </button>

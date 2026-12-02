@@ -105,7 +105,7 @@ const ROUTE_TONES: readonly (readonly [string, Tone])[] = [
   ["/leaderboard", "blue"],
   ["/mistake-vault", "berry"],
   ["/badges", "sky"],
-  ["/shop", "grape"],
+  ["/shop", "gold"],
   ["/gacha", "green"],
   ["/profile", "gold"],
   ["/awards", "gold"],
