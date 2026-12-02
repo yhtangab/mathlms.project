@@ -74,10 +74,10 @@ export function coinBalance(s: Partial<CoinFields>): number {
 }
 
 const STATUS = {
-  pending: { label: "⏳ Pending teacher approval", cls: "bg-gold/25 text-gold-deep" },
-  approved: { label: "🎟️ Approved, show your teacher", cls: "bg-primary/10 text-primary" },
-  used: { label: "✅ Redeemed", cls: "bg-success/15 text-success" },
-  rejected: { label: "❌ Rejected, coins returned", cls: "bg-muted text-muted-foreground" },
+  pending: { label: "Pending teacher approval", cls: "bg-gold/25 text-gold-deep" },
+  approved: { label: "Approved, show your teacher", cls: "bg-primary/10 text-primary" },
+  used: { label: "Redeemed", cls: "bg-success/15 text-success" },
+  rejected: { label: "Rejected, coins returned", cls: "bg-muted text-muted-foreground" },
 } as const;
 
 export function redemptionStatus(status: string): { label: string; cls: string } {

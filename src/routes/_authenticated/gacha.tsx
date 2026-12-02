@@ -27,8 +27,6 @@ import {
 } from "@/lib/gamification/cards";
 import { isMockStudentId } from "@/lib/gamification/mock-data";
 import { displayCoins } from "@/lib/gamification/rules";
-import { cn } from "@/lib/utils";
-
 export const Route = createFileRoute("/_authenticated/gacha")({
   head: () => ({
     meta: [
@@ -196,7 +194,7 @@ function GachaPage() {
         title="Card Album"
         description="Spend Math Coins to draw mathematician and formula cards. Collect all 30."
         actions={
-          <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold tabular-nums">
+          <span className="ac-chip-onbanner tabular-nums">
             {ownedCount} / {CARDS.length} collected
           </span>
         }
@@ -218,7 +216,7 @@ function GachaPage() {
 
       <section
         aria-label="Draw cards"
-        className="mt-6 grid items-center gap-8 rounded-xl border border-border bg-card p-6 shadow-chunky md:grid-cols-[220px_minmax(0,1fr)] md:p-8"
+        className="ac-panel mt-6 grid items-center gap-8 p-6 md:grid-cols-[220px_minmax(0,1fr)] md:p-8"
       >
         <div
           className="gc-deck mx-auto my-4"
@@ -237,7 +235,7 @@ function GachaPage() {
           </p>
           <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-sm">
             {RARITY_ORDER.map((r) => (
-              <div key={r} className="rounded-lg border border-border px-3 py-2">
+              <div key={r} className="ac-well px-3 py-2">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {r} · {RARITY_INFO[r].label}
                 </dt>
@@ -276,20 +274,15 @@ function GachaPage() {
         title="Album"
         description={`${ownedCount} of ${CARDS.length} collected`}
         actions={
-          <div role="tablist" aria-label="Card type" className="flex gap-1">
+          <div role="tablist" aria-label="Card type" className="ac-seg">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 role="tab"
                 aria-selected={filter === f.id}
+                aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-                  filter === f.id
-                    ? "bg-secondary text-secondary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
               >
                 {f.label}
               </button>
@@ -297,9 +290,9 @@ function GachaPage() {
           </div>
         }
       >
-        <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
+        <div className="ac-bar mb-5">
+          <span
+            className="ac-tone-green"
             style={{ width: `${(ownedCount / CARDS.length) * 100}%` }}
           />
         </div>

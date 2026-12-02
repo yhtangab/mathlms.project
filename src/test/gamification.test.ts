@@ -351,7 +351,8 @@ describe("game profiles", () => {
     expect(live.profiles.get("s1")?.mathCoins).toBe(7);
     const saved = buildGameProfiles({ students: set, config: { isDoubleMCEventActive: false } });
     expect(saved.profiles.get("s1")?.mathCoins).toBe(10);
-    expect(saved.profiles.get("s1")?.exp).toBe(150);
+    // Rank reward 150, plus 50 for a full-mark quiz and 50 for the Bronze badge that rank earns.
+    expect(saved.profiles.get("s1")?.exp).toBe(250);
   });
 });
 

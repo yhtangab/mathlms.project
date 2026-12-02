@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Gem, Save } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader } from "@/components/PageParts";
@@ -102,11 +102,12 @@ function BadgesPage() {
         description="Level each badge from Bronze to Diamond. A higher tier replaces the one below it."
         actions={
           <div className="flex gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold">
+            <span className="ac-chip-onbanner">
               {unlocked} / {badges.length} unlocked
             </span>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold">
-              💎 {diamonds}
+            <span className="ac-chip-onbanner">
+              <Gem className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              {diamonds} Diamond
             </span>
           </div>
         }
@@ -123,15 +124,12 @@ function BadgesPage() {
         {badges.map((b) => (
           <li
             key={b.def.id}
-            className={cn(
-              "flex flex-col items-center rounded-xl border-2 bg-card p-5 text-center shadow-chunky",
-              b.tier === 4 ? "border-sky" : "border-border",
-            )}
+            className="ac-panel flex flex-col items-center px-5 pb-5 pt-6 text-center"
           >
-            <BadgeIcon emoji={b.def.emoji} tier={b.tier} />
+            <BadgeIcon id={b.def.id} tier={b.tier} />
             <h2 className="mt-3 text-lg font-bold">{b.def.name}</h2>
-            <p className={cn("text-sm font-bold", TIER_TEXT[b.tier])}>
-              {b.tier === 0 ? "Not unlocked yet" : `${TIER_NAMES[b.tier]} tier`}
+            <p className={cn("text-xs font-bold uppercase tracking-wider", TIER_TEXT[b.tier])}>
+              {b.tier === 0 ? "Not unlocked yet" : TIER_NAMES[b.tier]}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{b.def.description}</p>
             <div className="mt-4 w-full">
@@ -141,27 +139,19 @@ function BadgesPage() {
                 </span>
                 <span className="text-muted-foreground">
                   {b.next === null
-                    ? "Max tier!"
+                    ? "Top tier"
                     : `Next: ${b.next} for ${TIER_NAMES[b.tier + 1] ?? ""}`}
                 </span>
               </div>
-              <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-all"
+              <div className="ac-bar mt-1">
+                <span
+                  className="ac-tone-gold"
                   style={{ width: `${Math.round(b.progress * 100)}%` }}
                 />
               </div>
-              <ol className="mt-3 flex justify-between gap-1 text-[10px] font-bold">
+              <ol className="mt-3 flex flex-wrap justify-center gap-1">
                 {b.def.thresholds.map((t, i) => (
-                  <li
-                    key={t}
-                    className={cn(
-                      "flex-1 rounded-full px-1 py-0.5",
-                      b.tier > i
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
+                  <li key={t} className="ac-metal" data-tier={i + 1} data-off={b.tier <= i}>
                     {TIER_NAMES[i + 1]} {t}
                   </li>
                 ))}
@@ -266,17 +256,13 @@ function TeacherBadges() {
         description="Change how many times a student needs for each level. Untick Published to hide a badge. The list shows who has it now."
       />
       <div className="mt-6 space-y-3">
-        <div role="group" aria-label="Set" className="flex w-fit rounded-full bg-muted p-1">
+        <div role="group" aria-label="Set" className="ac-seg w-fit">
           {(["S2M3", "S2M5"] as const).map((set) => (
             <button
               key={set}
               type="button"
               aria-pressed={setFilter === set}
               onClick={() => setSetFilter(set)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold",
-                setFilter === set ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-              )}
             >
               {set}
             </button>
@@ -302,7 +288,7 @@ function TeacherBadges() {
           });
           holders.sort((a, b) => b.tier - a.tier || a.student.name.localeCompare(b.student.name));
           return (
-            <li key={def.id} className="rounded-xl border-2 border-border bg-card p-4">
+            <li key={def.id} className="ac-panel p-4">
               <div className="grid gap-2 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:items-center">
                 <input
                   aria-label="Icon"
@@ -404,7 +390,7 @@ function TeacherBadges() {
                     <ul className="mt-1 divide-y divide-border text-sm">
                       {holders.map(({ student, tier, value }) => (
                         <li key={student.id} className="flex items-center gap-2 py-1">
-                          <BadgeIcon emoji={def.emoji} tier={tier} size={22} />
+                          <BadgeIcon id={def.id} tier={tier} size={22} />
                           <span className="font-semibold">{student.name}</span>
                           <span className="text-muted-foreground">
                             {student.className} {student.classNo}

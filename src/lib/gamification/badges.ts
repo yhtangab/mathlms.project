@@ -304,6 +304,10 @@ export interface BadgeStats {
   /** `${studentId}|${badgeId}` already stored for today. */
   recordedToday: Set<string>;
   defs: BadgeDef[];
+  /** Days each student has answered the daily check-in. */
+  checkinDays: Map<string, number>;
+  /** Cards each student holds: first copies by rarity, and extra copies. */
+  cards: Map<string, { newR: number; newSR: number; newSSR: number; copies: number }>;
 }
 
 const BOARD_DAY_KEY: Record<string, keyof BoardDayCounts> = {
@@ -323,6 +327,8 @@ export function emptyBadgeStats(defs: BadgeDef[] = BADGES): BadgeStats {
     boardDays: new Map(),
     recordedToday: new Set(),
     defs,
+    checkinDays: new Map(),
+    cards: new Map(),
   };
 }
 
@@ -337,6 +343,7 @@ export function badgeStatsFromRows(input: {
   days?: readonly { student_id: string; badge_id: string; day: string }[];
   defs?: readonly BadgeDef[];
   today?: string;
+  cardDraws?: readonly { student_id: string; card_id: string; rarity: string }[];
 }): BadgeStats {
   const selfChecks = new Map<string, string[]>();
   const masteredMistakes = new Map<string, number>();
@@ -363,6 +370,22 @@ export function badgeStatsFromRows(input: {
   }
   const today = input.today ?? hkDateKey(new Date());
   for (const [id, list] of dates) bestCheckinStreak.set(id, checkinStreak(list, today).best);
+  const checkinDays = new Map<string, number>();
+  for (const [id, list] of dates) checkinDays.set(id, new Set(list).size);
+  const cards = new Map<string, { newR: number; newSR: number; newSSR: number; copies: number }>();
+  const seenCard = new Set<string>();
+  for (const row of input.cardDraws ?? []) {
+    const cur = cards.get(row.student_id) ?? { newR: 0, newSR: 0, newSSR: 0, copies: 0 };
+    const key = `${row.student_id}|${row.card_id}`;
+    if (seenCard.has(key)) cur.copies += 1;
+    else {
+      seenCard.add(key);
+      if (row.rarity === "SSR") cur.newSSR += 1;
+      else if (row.rarity === "SR") cur.newSR += 1;
+      else cur.newR += 1;
+    }
+    cards.set(row.student_id, cur);
+  }
   for (const row of input.luckyDraws) {
     luckyDrawCorrect.set(row.student_id, (luckyDrawCorrect.get(row.student_id) ?? 0) + 1);
   }
@@ -397,6 +420,8 @@ export function badgeStatsFromRows(input: {
     boardDays,
     recordedToday,
     defs: input.defs?.length ? [...input.defs] : BADGES,
+    checkinDays,
+    cards,
   };
 }
 
@@ -430,5 +455,7 @@ export function badgeStatsOf(partial: Partial<BadgeStats> | undefined): BadgeSta
     boardDays: partial.boardDays ?? empty.boardDays,
     recordedToday: partial.recordedToday ?? empty.recordedToday,
     defs: partial.defs?.length ? partial.defs : empty.defs,
+    checkinDays: partial.checkinDays ?? empty.checkinDays,
+    cards: partial.cards ?? empty.cards,
   };
 }

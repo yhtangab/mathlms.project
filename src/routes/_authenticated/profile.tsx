@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
 import { AvatarBadge, TitleTag, TitleTags } from "@/components/game/AvatarBadge";
+import { ExpSources, LevelMeter, LevelTrack } from "@/components/game/LevelPanel";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-store";
@@ -16,8 +17,10 @@ import {
   avatarById,
   frameById,
   itemKind,
+  levelRewards,
   titleById,
 } from "@/lib/gamification/catalog";
+import { expBreakdown, type LevelReward } from "@/lib/gamification/levels";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -33,8 +36,6 @@ export const Route = createFileRoute("/_authenticated/profile")({
   }),
   component: ProfilePage,
 });
-
-const EXP_PER_LEVEL = 1000;
 
 function ProfilePage() {
   const {
@@ -92,7 +93,7 @@ function ProfilePage() {
   );
   const unlockedTitles = new Set([...myUnlocks.titles, ...ownedGrants]);
   const exp = me.game?.exp ?? me.xp;
-  const level = me.game?.level ?? Math.floor(exp / EXP_PER_LEVEL) + 1;
+  const levelOpen = new Set(myUnlocks.avatars ?? []);
   const changed =
     avatarId !== avatarById(saved.avatarId).id ||
     frameId !== frameById(saved.equippedFrameId).id ||
@@ -113,7 +114,13 @@ function ProfilePage() {
       await refresh();
       toast.success("Profile saved");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not save your profile");
+      const message = e instanceof Error ? e.message : "Could not save your profile";
+      const levelPicture = AVATARS.some((a) => a.id === avatarId && a.unlockLevel !== undefined);
+      toast.error(
+        levelPicture && message.includes("Buy that avatar in the Shop first")
+          ? "Level rewards are not switched on yet. Run supabase/sql/0021_levels.sql in the Supabase SQL Editor."
+          : message,
+      );
     } finally {
       setBusy(false);
     }
@@ -153,32 +160,25 @@ function ProfilePage() {
         </div>
       ) : null}
 
-      <section className="mt-6 flex flex-wrap items-center gap-6 rounded-xl bg-nav p-6 text-nav-foreground shadow-pop">
-        <AvatarBadge avatarId={avatarId} frameId={frameId} size="xl" />
-        <div className="min-w-0 flex-1">
-          <p className="text-2xl font-bold">{me.name}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <TitleTags titles={[titleId, titleId2]} className="bg-white/90" />
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold">
-              {me.set} {me.className} {me.classNo}
-            </span>
+      <section className="ac-rail relative mt-6 overflow-hidden rounded-xl p-6 text-nav-foreground">
+        <div className="relative z-[1] flex flex-wrap items-center gap-6">
+          <AvatarBadge avatarId={avatarId} frameId={frameId} size="xl" />
+          <div className="min-w-0 flex-1">
+            <p className="text-2xl font-bold">{me.name}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <TitleTags titles={[titleId, titleId2]} className="bg-white/90" />
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold">
+                {me.set} {me.className} {me.classNo}
+              </span>
+            </div>
+            <div className="mt-4 max-w-md">
+              <LevelMeter exp={exp} />
+            </div>
           </div>
-          <p className="mt-4 text-sm font-semibold">
-            Level {level}, {exp} EXP
-          </p>
-          <div className="mt-1 h-3 max-w-sm overflow-hidden rounded-full bg-white/15">
-            <div
-              className="h-full rounded-full bg-gold"
-              style={{ width: `${((exp % EXP_PER_LEVEL) / EXP_PER_LEVEL) * 100}%` }}
-            />
-          </div>
-          <p className="mt-1 text-xs opacity-80">
-            {EXP_PER_LEVEL - (exp % EXP_PER_LEVEL)} EXP to Level {level + 1}
-          </p>
+          <Button size="lg" disabled={!canSave} onClick={() => void save()}>
+            {busy ? "Saving…" : readOnly ? "Preview only" : changed ? "Save profile" : "Saved"}
+          </Button>
         </div>
-        <Button size="lg" disabled={!canSave} onClick={() => void save()}>
-          {busy ? "Saving…" : readOnly ? "Preview only" : changed ? "Save profile" : "Saved"}
-        </Button>
       </section>
 
       <p className="mt-4 text-sm text-muted-foreground">
@@ -189,10 +189,40 @@ function ProfilePage() {
         .
       </p>
 
+      <Panel
+        tone="gold"
+        className="mt-6"
+        title="Level rewards"
+        description="Each level can unlock a profile picture, a frame or a title. Equip them below."
+      >
+        <LevelTrack
+          exp={exp}
+          rewards={levelRewards()}
+          preview={(reward: LevelReward) =>
+            reward.kind === "avatar" ? (
+              <AvatarBadge avatarId={reward.id} frameId={null} size="sm" />
+            ) : reward.kind === "frame" ? (
+              <AvatarBadge avatarId={avatarId} frameId={reward.id} size="sm" />
+            ) : (
+              <TitleTag titleId={reward.id} />
+            )
+          }
+        />
+      </Panel>
+
+      <Panel
+        tone="blue"
+        className="mt-6"
+        title="Where your EXP comes from"
+        description="EXP is added up every night from what you have done."
+      >
+        <ExpSources sources={me.game?.expSources ?? expBreakdown({ teacherBonus: exp })} />
+      </Panel>
+
       <Panel tone="berry" className="mt-6" title="Avatar">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {AVATARS.map((a) => {
-            const open = a.free || ownedGrants.has(a.id);
+            const open = a.free || ownedGrants.has(a.id) || levelOpen.has(a.id);
             const on = a.id === avatarId;
             return (
               <button
@@ -202,15 +232,23 @@ function ProfilePage() {
                 onClick={() => setAvatarId(a.id)}
                 aria-pressed={on}
                 className={cn(
-                  "flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-transform hover:-translate-y-0.5",
-                  on ? "border-primary bg-primary/5" : "border-border",
+                  "ac-card flex flex-col items-center gap-2 p-3",
+                  on && "ring-2 ring-primary",
                   !open && "cursor-not-allowed opacity-60",
                 )}
               >
                 <AvatarBadge avatarId={a.id} frameId={null} size="md" />
                 <span className="text-center text-xs font-bold leading-tight">{a.name}</span>
                 <span className="text-[11px] text-muted-foreground">
-                  {open ? (a.free ? "Free" : "Owned") : "Buy in the Shop"}
+                  {open
+                    ? a.free
+                      ? "Free"
+                      : a.unlockLevel !== undefined
+                        ? `Level ${a.unlockLevel}`
+                        : "Owned"
+                    : a.unlockLevel !== undefined
+                      ? `Reach Level ${a.unlockLevel}`
+                      : "Buy in the Shop"}
                 </span>
               </button>
             );
@@ -231,8 +269,8 @@ function ProfilePage() {
                 onClick={() => setFrameId(f.id)}
                 aria-pressed={on}
                 className={cn(
-                  "flex flex-col items-center gap-3 rounded-xl border-2 p-4 text-center",
-                  on ? "border-primary bg-primary/5" : "border-border",
+                  "ac-card flex flex-col items-center gap-3 p-4 text-center",
+                  on && "ring-2 ring-primary",
                   !open && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -268,8 +306,8 @@ function ProfilePage() {
                 onClick={() => setFrameId(id)}
                 aria-pressed={on}
                 className={cn(
-                  "flex flex-col items-center gap-3 rounded-xl border-2 p-4 text-center",
-                  on ? "border-primary bg-primary/5" : "border-border",
+                  "ac-card flex flex-col items-center gap-3 p-4 text-center",
+                  on && "ring-2 ring-primary",
                   !open && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -294,10 +332,8 @@ function ProfilePage() {
             onClick={() => chooseTitle(null)}
             aria-pressed={titleId === null && titleId2 === null}
             className={cn(
-              "rounded-xl border-2 px-3 py-2.5 text-left text-sm font-bold",
-              titleId === null && titleId2 === null
-                ? "border-primary bg-primary/5"
-                : "border-border",
+              "ac-card px-3 py-2.5 text-left text-sm font-bold",
+              titleId === null && titleId2 === null && "ring-2 ring-primary",
             )}
           >
             No titles
@@ -313,8 +349,8 @@ function ProfilePage() {
                 onClick={() => chooseTitle(t.id)}
                 aria-pressed={slot !== null}
                 className={cn(
-                  "rounded-xl border-2 px-3 py-2.5 text-left",
-                  slot ? "border-primary bg-primary/5" : "border-border",
+                  "ac-card px-3 py-2.5 text-left",
+                  slot && "ring-2 ring-primary",
                   !open && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -339,8 +375,8 @@ function ProfilePage() {
                 onClick={() => chooseTitle(id)}
                 aria-pressed={slot !== null}
                 className={cn(
-                  "rounded-xl border-2 px-3 py-2.5 text-left",
-                  slot ? "border-primary bg-primary/5" : "border-border",
+                  "ac-card px-3 py-2.5 text-left",
+                  slot && "ring-2 ring-primary",
                   !open && "cursor-not-allowed opacity-60",
                 )}
               >

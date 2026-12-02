@@ -61,11 +61,11 @@ const PAGE_SIZE = 10;
 
 const BRUSHES: { id: Brush; label: string }[] = [
   { id: "cycle", label: "Cycle" },
-  { id: "submitted", label: "✅ Tick" },
-  { id: "missing", label: "❌ Missing" },
-  { id: "late", label: "⚠️ Late" },
+  { id: "submitted", label: "Tick" },
+  { id: "missing", label: "Missing" },
+  { id: "late", label: "Late" },
   { id: "absent", label: "ABS" },
-  { id: "redo", label: "🔄 Redo" },
+  { id: "redo", label: "Redo" },
   { id: "clear", label: "Clear" },
 ];
 
@@ -413,18 +413,13 @@ export function HomeworkMatrix({
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {fixedSet ? null : (
-            <div className="flex rounded-md border border-border bg-card p-0.5">
+            <div className="ac-seg" role="group" aria-label="Set">
               {SETS.map((x) => (
                 <button
                   type="button"
                   key={x}
                   onClick={() => setSet(x)}
-                  className={cn(
-                    "rounded px-3 py-1 text-sm font-semibold",
-                    activeSet === x
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground",
-                  )}
+                  aria-pressed={activeSet === x}
                 >
                   {x}
                 </button>
@@ -637,7 +632,7 @@ export function HomeworkMatrix({
                         </span>
                       </th>
                       <td className="px-0.5 py-1 text-center font-semibold tabular-nums">
-                        🔥 {summary.streak}
+                        {summary.streak}
                       </td>
                       <td
                         className={cn(

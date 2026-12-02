@@ -1,4 +1,5 @@
 import type { MathSet } from "@/lib/data";
+import type { ExpSource } from "./levels";
 
 /** The two quiz types that take part in rank rewards. */
 export type QuizKind = "SQ" | "CQ";
@@ -152,6 +153,8 @@ export interface GameProfile extends Cosmetics {
   rewardsSpendable: boolean;
   exp: number;
   level: number;
+  /** Where the EXP came from, one row for each source. Missing in snapshots published before levels. */
+  expSources?: ExpSource[];
   homeworkStreak: number;
   bestHomeworkStreak: number;
   missingHomeworkCount: number;
@@ -254,6 +257,8 @@ export interface BoardStanding {
 export interface Unlocks {
   frames: string[];
   titles: string[];
+  /** Profile pictures unlocked by level. Missing in snapshots published before levels. */
+  avatars?: string[];
 }
 
 /** Everything one student may see about their own game data, saved by the teacher's publish. */

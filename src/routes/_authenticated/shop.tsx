@@ -1,9 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import {
+  AlarmClock,
+  Armchair,
+  Check,
+  FileCheck,
+  Gift,
+  Lightbulb,
+  Shield,
+  Ticket,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { Notice, PageHeader, Panel } from "@/components/PageParts";
+import { Coin, Notice, PageHeader, Panel, Ribbon } from "@/components/PageParts";
 import { AvatarBadge, TitleTag } from "@/components/game/AvatarBadge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +22,7 @@ import { COIN_NAME, coinsSpentTotal, redemptionStatus } from "@/lib/coins";
 import { displayCoins } from "@/lib/gamification/rules";
 import { LooksEditor } from "@/components/teacher/LooksEditor";
 import { TeacherPrivileges } from "@/routes/_authenticated/awards";
-import { avatarById, itemKind } from "@/lib/gamification/catalog";
+import { itemKind } from "@/lib/gamification/catalog";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/shop")({
@@ -34,18 +44,25 @@ export const Route = createFileRoute("/_authenticated/shop")({
 
 const DAY_MS = 86_400_000;
 
-const SHOP_CSS = `
-.shop-page{background:
-  radial-gradient(circle at 12% 18%, rgba(255,255,255,.7), transparent 18%),
-  radial-gradient(circle at 88% 8%, rgba(186,230,253,.8), transparent 22%),
-  linear-gradient(180deg,#d7ecfb 0%,#e7f3ff 40%,#f3e7cf 100%);
-  min-height:70vh}
-.shop-page .shop-doodle{position:absolute;font-weight:900;color:rgba(138,90,50,.35);font-size:1.6rem;pointer-events:none}
-.shop-banner{background-image:linear-gradient(180deg,rgba(255,250,240,.2),transparent 40%),repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(138,90,50,.05) 18px,rgba(138,90,50,.05) 19px)}
-.shop-wood{background:linear-gradient(180deg,#a56b3c,#7a4a28 45%,#5c341c);border:4px solid #4a2914;box-shadow:inset 0 2px 0 rgba(255,220,160,.35),0 8px 0 #3d2112}
-.shop-scroll{display:flex;align-items:center;justify-content:center;min-height:3rem;margin-inline:auto;max-width:34rem;border-radius:999px;background:linear-gradient(#f6e2b8,#e7c98a);border:3px solid #8a5a32;color:#3b2414;font-weight:900;text-align:center;padding:.4rem 1.5rem;box-shadow:0 5px 0 #6b3e22}
-.shop-card{background:linear-gradient(180deg,#fffaf0,#f4e2c4);border:4px solid #8a5a32;box-shadow:0 7px 0 #6b3e22}
-`;
+/** A line icon for a gift, chosen from its name. Teachers type gift names freely. */
+function giftIcon(name: string): LucideIcon {
+  const n = name.toLowerCase();
+  if (n.includes("hint")) return Lightbulb;
+  if (n.includes("late")) return AlarmClock;
+  if (n.includes("seat")) return Armchair;
+  if (n.includes("homework")) return FileCheck;
+  if (n.includes("shield")) return Shield;
+  if (n.includes("mystery") || n.includes("prize")) return Gift;
+  return Ticket;
+}
+
+const SEAL_TONES = [
+  "ac-tone-gold",
+  "ac-tone-berry",
+  "ac-tone-blue",
+  "ac-tone-green",
+  "ac-tone-sky",
+];
 
 function formatDate(value: string | Date) {
   return new Date(value).toLocaleDateString("en-HK", { day: "numeric", month: "short" });
@@ -84,23 +101,13 @@ function looksForTab(items: readonly ShopItem[], tab: ShopTab): ShopItem[] {
 function ShopTabs({ value, onChange }: { value: ShopTab; onChange: (tab: ShopTab) => void }) {
   return (
     <div className="mt-5 flex justify-center">
-      <div
-        role="group"
-        aria-label="Shop sections"
-        className="inline-flex max-w-full flex-wrap justify-center gap-1.5 rounded-2xl border-2 border-border bg-card p-2 shadow-sm"
-      >
+      <div role="group" aria-label="Shop sections" className="ac-seg">
         {SHOP_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
             aria-pressed={value === tab.id}
             onClick={() => onChange(tab.id)}
-            className={cn(
-              "rounded-xl border-2 px-5 py-2 text-base font-bold",
-              value === tab.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-muted text-muted-foreground",
-            )}
           >
             {tab.label}
           </button>
@@ -220,29 +227,17 @@ function StudentShop() {
     }
     return (
       <Button className="w-full" onClick={() => setConfirming(key)}>
-        {label} · 🪙 {price}
+        {label}
       </Button>
     );
   };
 
   return (
-    <div className="shop-page relative -mx-2 overflow-hidden rounded-3xl px-2 pb-8 pt-2 md:-mx-4 md:px-4">
-      <style>{SHOP_CSS}</style>
-      <header className="shop-banner relative overflow-hidden rounded-3xl border-4 border-[#8a5a32] bg-[#fff4d8] px-6 py-5 shadow-[0_8px_0_#6b3e22]">
-        <p className="shop-doodle left-4 top-3" aria-hidden="true">
-          π
-        </p>
-        <p className="shop-doodle right-6 top-4 text-3xl" aria-hidden="true">
-          √
-        </p>
-        <p className="shop-doodle bottom-3 left-1/3" aria-hidden="true">
-          △
-        </p>
-        <h1 className="text-4xl font-black text-[#3b2414]">Shop</h1>
-        <p className="mt-1 max-w-md text-sm font-semibold text-[#6b4a2e]">
-          Spend your {COIN_NAME} on new looks and class rewards.
-        </p>
-      </header>
+    <>
+      <PageHeader
+        title="Shop"
+        description={`Spend your ${COIN_NAME} on new looks and class rewards.`}
+      />
       {extrasError ? (
         <div className="mt-4">
           <Notice tone="info">The Shop is not open yet.</Notice>
@@ -254,25 +249,22 @@ function StudentShop() {
         </div>
       ) : null}
 
-      <section className="shop-wood mt-5 flex flex-wrap items-center gap-4 rounded-2xl px-5 py-4 text-[#fff6e4]">
-        <span
-          className="grid h-16 w-16 place-items-center rounded-full border-4 border-[#f3d27a] bg-[#e7b53a] text-xl font-black text-[#5a3a12] shadow-[0_4px_0_#8a6420]"
-          aria-hidden="true"
-        >
-          MC
-        </span>
+      <section className="ac-panel mt-5 flex flex-wrap items-center gap-4 px-6 py-4">
+        <Coin size="lg" />
         <div className="mr-auto">
-          <p className="text-sm font-bold text-[#f3d7a2]">Your balance</p>
-          <p className="text-5xl font-black tabular-nums">
-            {balance} <span className="text-xl">MC</span>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Your balance
+          </p>
+          <p className="ac-display text-4xl font-bold tabular-nums">
+            {balance} <span className="text-lg">MC</span>
           </p>
         </div>
-        <ul className="flex flex-wrap gap-2 text-xs font-bold">
-          <li className="rounded-full bg-black/25 px-3 py-1">Lessons {me.dailyMarks ?? 0}</li>
-          <li className="rounded-full bg-black/25 px-3 py-1">Videos +{me.videoMarks ?? 0} MC</li>
-          <li className="rounded-full bg-black/25 px-3 py-1">Quiz rewards {rewardCoins}</li>
-          <li className="rounded-full bg-black/25 px-3 py-1">Check-ins {me.checkinCoins ?? 0}</li>
-          <li className="rounded-full bg-black/25 px-3 py-1">Spent {coinsSpentTotal(me)}</li>
+        <ul className="flex flex-wrap gap-2 text-xs font-semibold">
+          <li className="ac-well px-3 py-1">Lessons {me.dailyMarks ?? 0}</li>
+          <li className="ac-well px-3 py-1">Videos {me.videoMarks ?? 0}</li>
+          <li className="ac-well px-3 py-1">Quiz rewards {rewardCoins}</li>
+          <li className="ac-well px-3 py-1">Check-ins {me.checkinCoins ?? 0}</li>
+          <li className="ac-well px-3 py-1">Spent {coinsSpentTotal(me)}</li>
         </ul>
       </section>
 
@@ -280,35 +272,39 @@ function StudentShop() {
 
       {tab === "gifts" ? null : (
         <>
-          <h2 className="shop-scroll mt-4">Looks (unlock straight away)</h2>
+          <Ribbon className="mt-6">Looks</Ribbon>
+          <p className="mt-2 text-sm text-muted-foreground">Unlocked straight away.</p>
           {looksForTab(shopItems, tab).length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">Nothing for sale yet.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
               {looksForTab(shopItems, tab).map((item) => {
                 const owned = ownedItems.includes(item.id);
                 const alreadyEarned = item.grants.every((g) => earned.has(g));
                 const grant = item.grants[0];
                 const kind = itemKind(item);
-                const face = grant ? avatarById(grant) : null;
                 return (
-                  <div key={item.id} className="shop-card flex flex-col rounded-xl p-2.5">
-                    <div className="grid h-16 place-items-center rounded-lg bg-muted/60">
+                  <div key={item.id} className="ac-card flex flex-col p-3.5" data-lift="true">
+                    <div className="ac-well grid h-24 place-items-center">
                       {kind === "frame" && grant ? (
-                        <AvatarBadge avatarId={cosmetics.avatarId} frameId={grant} size="md" />
-                      ) : kind === "avatar" && face ? (
-                        <span className="text-4xl leading-none" aria-hidden="true">
-                          {face.emoji}
-                        </span>
+                        <AvatarBadge avatarId={cosmetics.avatarId} frameId={grant} size="lg" />
+                      ) : kind === "avatar" ? (
+                        <AvatarBadge avatarId={grant ?? null} frameId={null} size="lg" />
                       ) : (
                         <TitleTag titleId={grant ?? null} />
                       )}
                     </div>
-                    <h3 className="mt-2 text-sm font-bold leading-tight">{item.name}</h3>
+                    <h3 className="ac-display mt-3 text-base font-bold leading-tight">
+                      {item.name}
+                    </h3>
                     <p className="mt-1 line-clamp-2 flex-1 text-xs text-muted-foreground">
                       {item.description}
                     </p>
-                    <div className="mt-4">
+                    <p className="mt-3 flex items-center gap-1.5 text-sm font-bold">
+                      <Coin />
+                      {item.price} MC
+                    </p>
+                    <div className="mt-2">
                       {owned ? (
                         <Button asChild variant="outline" className="w-full">
                           <Link to="/profile">
@@ -317,7 +313,7 @@ function StudentShop() {
                         </Button>
                       ) : alreadyEarned ? (
                         <Button disabled variant="outline" className="w-full">
-                          Already unlocked by an achievement
+                          Already unlocked
                         </Button>
                       ) : (
                         spendButton(`item:${item.id}`, item.price, "Buy", () => void buy(item))
@@ -333,22 +329,29 @@ function StudentShop() {
 
       {tab === "all" || tab === "gifts" ? (
         <>
-          <h2 className="shop-scroll mt-8">Privileges and gifts (your teacher approves)</h2>
+          <Ribbon tone="berry" className="mt-10">
+            Privileges and gifts
+          </Ribbon>
+          <p className="mt-2 text-sm text-muted-foreground">Your teacher approves each one.</p>
           {gifts.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No rewards have been added yet.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-              {gifts.map((r) => {
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {gifts.map((r, i) => {
                 const next = nextAvailable(r);
+                const Icon = giftIcon(r.name);
                 return (
-                  <div key={r.id} className="shop-card flex flex-col rounded-2xl p-4">
+                  <div key={r.id} className="ac-card flex flex-col p-4" data-lift="true">
                     <div className="flex items-start gap-3">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-muted text-2xl">
-                        {r.emoji}
+                      <span className={cn("ac-seal", SEAL_TONES[i % SEAL_TONES.length])}>
+                        <Icon aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-bold leading-tight">{r.name}</h3>
-                        <p className="text-sm font-semibold text-gold-deep">🪙 {r.cost} MC</p>
+                        <h3 className="ac-display font-bold leading-tight">{r.name}</h3>
+                        <p className="flex items-center gap-1.5 text-sm font-bold">
+                          <Coin />
+                          {r.cost} MC
+                        </p>
                       </div>
                     </div>
                     <p className="mt-3 flex-1 text-sm">{r.description}</p>
@@ -383,7 +386,7 @@ function StudentShop() {
         {tickets.length === 0 ? (
           <p className="text-sm text-muted-foreground">No tickets yet.</p>
         ) : (
-          <ul className="divide-y-2 divide-border">
+          <ul className="divide-y divide-border">
             {tickets.map((t) => {
               const st = redemptionStatus(t.status);
               return (
@@ -403,6 +406,6 @@ function StudentShop() {
           </ul>
         )}
       </Panel>
-    </div>
+    </>
   );
 }

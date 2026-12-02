@@ -177,11 +177,8 @@ export function ChapterVideoPlayer({
         ) : null}
       </div>
       {!completed && canEarn && source && (
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${pct}%` }}
-          />
+        <div className="ac-bar mt-2">
+          <span className="ac-tone-blue" style={{ width: `${pct}%` }} />
         </div>
       )}
     </div>

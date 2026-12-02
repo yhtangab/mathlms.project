@@ -12,18 +12,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system.
- * A calm school look with a little play in it, like a printed maths text with coloured tabs:
- *  - white working surfaces with a fine border and a shallow solid bottom edge
- *  - one ink-navy navigation rail, flat colour everywhere else (no gradients)
- *  - seven muted tones (blue, green, gold, flame, berry, grape, sky) that colour the pages and
- *    the chapters; the tone map lives in src/lib/tones.ts
- *  - every tone has a "-deep" partner, used for text on pale fills. In dark mode the "-deep"
- *    partner is the LIGHT version, so text-*-deep stays readable on a dark tinted fill.
- *  - light and dark themes: the dark values are in the .dark block; src/lib/theme.ts adds the
- *    class to <html>.
- * All colours use oklch and stay at or below 0.125 chroma. To add a colour: define it in :root
- * and in .dark, then register it in @theme inline.
+ * Design system: "the Academy".
+ * A school of mathematics drawn like an old academy: parchment pages, ink-brown text, jewel-toned
+ * banners trimmed in gold, a night-sky navigation rail, wax seals and metal shields.
+ *  - Colour: seven jewel tones (blue, green, gold, flame, berry, grape, sky). Each has a lighter
+ *    "-hi" partner (the top of a gradient) and a "-deep" partner (edges; text on pale fills).
+ *    In dark mode "-deep" is the LIGHT version, so text-*-deep stays readable.
+ *  - Gradients are allowed and wanted, but always inside one hue, light to deep. No rainbow or
+ *    blue-to-pink gradients, no blur, no glass.
+ *  - Type: Lora (serif) for headings and numbers that matter, Source Sans 3 for everything else.
+ *  - The crafted parts are plain CSS classes that start with "ac-" (further down this file).
+ *    Tailwind utilities do layout and spacing; "ac-" classes do surfaces, trims and motion.
+ *  - Light and dark themes: src/lib/theme.ts adds the "dark" class to <html>.
+ * To add a colour: define it in :root and in .dark, then register it in @theme inline if a
+ * Tailwind class needs it.
  */
 
 @theme inline {
@@ -75,9 +77,12 @@
   --color-sky-deep: var(--sky-deep);
   --color-silver: var(--silver);
   --color-bronze: var(--bronze);
+  --color-wood: var(--wood);
+  --color-wood-deep: var(--wood-deep);
+  --color-card-2: var(--card-2);
   --color-nav: var(--nav);
   --color-nav-foreground: var(--nav-foreground);
-  --font-display: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -91,59 +96,75 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  --background: oklch(0.975 0.004 255);
-  --foreground: oklch(0.24 0.025 262);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.025 262);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.025 262);
-  --primary: oklch(0.47 0.11 255);
-  --primary-deep: oklch(0.38 0.1 257);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.008 255);
-  --secondary-foreground: oklch(0.32 0.05 260);
-  --muted: oklch(0.96 0.005 255);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.82 0.105 85);
-  --accent-foreground: oklch(0.3 0.05 75);
-  --success: oklch(0.52 0.1 155);
-  --success-deep: oklch(0.41 0.09 155);
-  --gold: oklch(0.82 0.105 85);
-  --gold-deep: oklch(0.5 0.09 75);
-  --flame: oklch(0.57 0.125 45);
-  --flame-deep: oklch(0.46 0.11 42);
-  --berry: oklch(0.53 0.12 5);
-  --berry-deep: oklch(0.43 0.11 5);
-  --grape: oklch(0.47 0.1 300);
-  --grape-deep: oklch(0.38 0.09 300);
-  --sky: oklch(0.54 0.08 230);
-  --sky-deep: oklch(0.43 0.075 232);
-  --silver: oklch(0.8 0.01 255);
-  --bronze: oklch(0.62 0.08 55);
-  --destructive: oklch(0.55 0.17 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.915 0.008 255);
-  --edge: oklch(0.87 0.012 255);
-  --input: oklch(0.86 0.012 255);
-  --ring: oklch(0.47 0.11 255);
-  --nav: oklch(0.24 0.035 262);
-  --nav-foreground: oklch(0.97 0.005 90);
-  --chart-1: oklch(0.47 0.11 255);
-  --chart-2: oklch(0.52 0.1 155);
-  --chart-3: oklch(0.72 0.11 80);
-  --chart-4: oklch(0.53 0.12 5);
-  --chart-5: oklch(0.47 0.1 300);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.24 0.025 262);
-  --sidebar-primary: oklch(0.47 0.11 255);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.955 0.008 255);
-  --sidebar-accent-foreground: oklch(0.32 0.05 260);
-  --sidebar-border: oklch(0.915 0.008 255);
-  --sidebar-ring: oklch(0.47 0.11 255);
-  /* The dark tint used by every shadow and bottom edge. */
-  --shade: oklch(0.25 0.03 262);
+  --radius: 0.625rem;
+  /* Parchment, ink and candle-light. */
+  --background: oklch(0.948 0.024 84);
+  --foreground: oklch(0.26 0.035 55);
+  --card: oklch(0.985 0.013 88);
+  --card-2: oklch(0.962 0.024 84);
+  --card-foreground: oklch(0.26 0.035 55);
+  --popover: oklch(0.985 0.013 88);
+  --popover-foreground: oklch(0.26 0.035 55);
+  /* Jewel tones. Each has a lighter "-hi" partner for the top of a gradient and a "-deep"
+     partner for edges and for text on pale fills. */
+  --primary: oklch(0.46 0.14 258);
+  --primary-hi: oklch(0.56 0.14 252);
+  --primary-deep: oklch(0.35 0.12 262);
+  --primary-foreground: oklch(0.99 0.01 90);
+  --secondary: oklch(0.925 0.028 82);
+  --secondary-foreground: oklch(0.33 0.045 55);
+  --muted: oklch(0.925 0.024 82);
+  --muted-foreground: oklch(0.46 0.03 58);
+  --accent: oklch(0.82 0.13 86);
+  --accent-foreground: oklch(0.3 0.06 65);
+  --success: oklch(0.5 0.115 158);
+  --success-hi: oklch(0.6 0.12 155);
+  --success-deep: oklch(0.38 0.095 160);
+  --gold: oklch(0.82 0.13 86);
+  --gold-hi: oklch(0.91 0.1 92);
+  --gold-deep: oklch(0.56 0.11 68);
+  --flame: oklch(0.62 0.16 48);
+  --flame-hi: oklch(0.71 0.15 58);
+  --flame-deep: oklch(0.48 0.14 42);
+  --berry: oklch(0.5 0.165 20);
+  --berry-hi: oklch(0.6 0.16 22);
+  --berry-deep: oklch(0.38 0.14 18);
+  --grape: oklch(0.44 0.1 345);
+  --grape-hi: oklch(0.54 0.11 348);
+  --grape-deep: oklch(0.33 0.085 345);
+  --sky: oklch(0.56 0.095 205);
+  --sky-hi: oklch(0.66 0.095 200);
+  --sky-deep: oklch(0.42 0.08 210);
+  --silver: oklch(0.82 0.012 250);
+  --bronze: oklch(0.64 0.1 55);
+  --destructive: oklch(0.52 0.18 25);
+  --destructive-foreground: oklch(0.99 0.01 90);
+  --border: oklch(0.85 0.036 78);
+  --edge: oklch(0.74 0.05 70);
+  --input: oklch(0.8 0.04 75);
+  --ring: oklch(0.46 0.14 258);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  /* The night-sky rail. */
+  --nav: oklch(0.24 0.055 262);
+  --nav-2: oklch(0.3 0.06 235);
+  --nav-foreground: oklch(0.96 0.02 88);
+  --wood: oklch(0.45 0.07 55);
+  --wood-hi: oklch(0.55 0.075 60);
+  --wood-deep: oklch(0.33 0.055 50);
+  --shade: oklch(0.3 0.05 55);
+  --sheen: oklch(1 0 0 / 0.35);
+  --chart-1: oklch(0.46 0.14 258);
+  --chart-2: oklch(0.5 0.115 158);
+  --chart-3: oklch(0.72 0.13 80);
+  --chart-4: oklch(0.5 0.165 20);
+  --chart-5: oklch(0.56 0.095 205);
 
   /*
    * Album cards (src/components/gacha). A card is a printed object, so its colours are the
@@ -177,9 +198,9 @@
   --card-back: oklch(0.29 0.04 262);
   --card-back-line: oklch(0.64 0.05 85);
   --card-back-edge: oklch(0.5 0.04 262);
-  --card-empty: oklch(0.95 0.008 255);
-  --card-empty-line: oklch(0.78 0.014 255);
-  --card-empty-edge: oklch(0.88 0.012 255);
+  --card-empty: oklch(0.925 0.024 82);
+  --card-empty-line: oklch(0.74 0.04 72);
+  --card-empty-edge: oklch(0.85 0.036 78);
   --card-stage: oklch(0.16 0.02 262 / 0.97);
   --card-stage-dot: oklch(1 0 0 / 0.05);
   --card-stage-text: oklch(0.95 0.01 90);
@@ -190,61 +211,89 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.17 0.015 262);
-  --foreground: oklch(0.93 0.008 255);
-  --card: oklch(0.215 0.018 262);
-  --card-foreground: oklch(0.93 0.008 255);
-  --popover: oklch(0.24 0.02 262);
-  --popover-foreground: oklch(0.93 0.008 255);
-  --primary: oklch(0.6 0.115 255);
-  --primary-deep: oklch(0.8 0.07 252);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.27 0.02 262);
-  --secondary-foreground: oklch(0.88 0.02 255);
-  --muted: oklch(0.255 0.016 262);
-  --muted-foreground: oklch(0.7 0.015 258);
-  --accent: oklch(0.8 0.1 85);
-  --accent-foreground: oklch(0.26 0.045 75);
-  --success: oklch(0.6 0.105 155);
-  --success-deep: oklch(0.8 0.09 155);
-  --gold: oklch(0.8 0.1 85);
-  --gold-deep: oklch(0.88 0.08 88);
-  --flame: oklch(0.6 0.125 45);
-  --flame-deep: oklch(0.8 0.08 50);
-  --berry: oklch(0.58 0.12 5);
-  --berry-deep: oklch(0.8 0.07 5);
-  --grape: oklch(0.56 0.1 300);
-  --grape-deep: oklch(0.8 0.07 300);
-  --sky: oklch(0.58 0.08 230);
-  --sky-deep: oklch(0.8 0.06 230);
-  --silver: oklch(0.72 0.01 255);
-  --bronze: oklch(0.62 0.08 55);
-  --destructive: oklch(0.63 0.16 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.31 0.018 262);
-  --edge: oklch(0.13 0.012 262);
-  --input: oklch(0.36 0.02 262);
-  --ring: oklch(0.7 0.1 252);
-  --nav: oklch(0.2 0.025 262);
-  --nav-foreground: oklch(0.95 0.005 90);
-  --chart-1: oklch(0.68 0.1 252);
-  --chart-2: oklch(0.68 0.1 155);
-  --chart-3: oklch(0.8 0.1 85);
-  --chart-4: oklch(0.68 0.11 5);
-  --chart-5: oklch(0.68 0.09 300);
-  --sidebar: oklch(0.215 0.018 262);
-  --sidebar-foreground: oklch(0.93 0.008 255);
-  --sidebar-primary: oklch(0.6 0.115 255);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.27 0.02 262);
-  --sidebar-accent-foreground: oklch(0.88 0.02 255);
-  --sidebar-border: oklch(0.31 0.018 262);
-  --sidebar-ring: oklch(0.7 0.1 252);
+  /* The hall at night: slate walls, candle-lit cards, the same jewels a little brighter. */
+  --background: oklch(0.185 0.022 262);
+  --foreground: oklch(0.93 0.022 86);
+  --card: oklch(0.255 0.024 260);
+  --card-2: oklch(0.225 0.024 262);
+  --card-foreground: oklch(0.93 0.022 86);
+  --popover: oklch(0.27 0.024 260);
+  --popover-foreground: oklch(0.93 0.022 86);
+  --primary: oklch(0.58 0.14 255);
+  --primary-hi: oklch(0.66 0.13 250);
+  --primary-deep: oklch(0.82 0.08 250);
+  --secondary: oklch(0.3 0.025 260);
+  --secondary-foreground: oklch(0.9 0.025 86);
+  --muted: oklch(0.29 0.022 260);
+  --muted-foreground: oklch(0.74 0.025 82);
+  --accent: oklch(0.82 0.13 86);
+  --accent-foreground: oklch(0.27 0.055 65);
+  --success: oklch(0.58 0.12 158);
+  --success-hi: oklch(0.66 0.12 155);
+  --success-deep: oklch(0.82 0.1 158);
+  --gold: oklch(0.82 0.13 86);
+  --gold-hi: oklch(0.91 0.1 92);
+  --gold-deep: oklch(0.88 0.09 88);
+  --flame: oklch(0.63 0.16 48);
+  --flame-hi: oklch(0.72 0.15 58);
+  --flame-deep: oklch(0.82 0.1 55);
+  --berry: oklch(0.56 0.165 20);
+  --berry-hi: oklch(0.64 0.16 22);
+  --berry-deep: oklch(0.82 0.08 18);
+  --grape: oklch(0.52 0.11 345);
+  --grape-hi: oklch(0.6 0.11 348);
+  --grape-deep: oklch(0.82 0.07 345);
+  --sky: oklch(0.58 0.095 205);
+  --sky-hi: oklch(0.67 0.095 200);
+  --sky-deep: oklch(0.82 0.07 205);
+  --silver: oklch(0.76 0.012 250);
+  --bronze: oklch(0.64 0.1 55);
+  --destructive: oklch(0.62 0.18 25);
+  --border: oklch(0.36 0.03 255);
+  --edge: oklch(0.47 0.05 80);
+  --input: oklch(0.42 0.03 255);
+  --ring: oklch(0.72 0.12 250);
+  --nav: oklch(0.16 0.04 262);
+  --nav-2: oklch(0.22 0.05 238);
+  --nav-foreground: oklch(0.96 0.02 88);
+  --wood: oklch(0.42 0.065 55);
+  --wood-hi: oklch(0.5 0.07 60);
+  --wood-deep: oklch(0.3 0.05 50);
   --shade: oklch(0 0 0);
+  --sheen: oklch(1 0 0 / 0.16);
+  --chart-1: oklch(0.68 0.12 252);
+  --chart-2: oklch(0.68 0.11 158);
+  --chart-3: oklch(0.82 0.12 86);
+  --chart-4: oklch(0.68 0.14 20);
+  --chart-5: oklch(0.7 0.09 205);
   --card-shadow: oklch(0 0 0 / 0.45);
-  --card-empty: oklch(0.235 0.018 262);
-  --card-empty-line: oklch(0.4 0.02 262);
-  --card-empty-edge: oklch(0.31 0.018 262);
+  --card-empty: oklch(0.235 0.022 262);
+  --card-empty-line: oklch(0.42 0.03 262);
+  --card-empty-edge: oklch(0.34 0.025 262);
+}
+
+:root {
+  /* Metals for badge shields and tier chips: top, bottom, edge, engraving. Same in both themes. */
+  --metal-0-hi: oklch(0.87 0.012 80);
+  --metal-0-lo: oklch(0.7 0.016 75);
+  --metal-0-edge: oklch(0.55 0.02 70);
+  --metal-0-ink: oklch(0.5 0.02 70);
+  --metal-1-hi: oklch(0.78 0.1 62);
+  --metal-1-lo: oklch(0.56 0.1 50);
+  --metal-1-edge: oklch(0.4 0.08 45);
+  --metal-1-ink: oklch(0.3 0.06 45);
+  --metal-2-hi: oklch(0.94 0.006 250);
+  --metal-2-lo: oklch(0.73 0.016 250);
+  --metal-2-edge: oklch(0.5 0.022 250);
+  --metal-2-ink: oklch(0.33 0.022 255);
+  --metal-3-hi: oklch(0.93 0.1 93);
+  --metal-3-lo: oklch(0.75 0.14 80);
+  --metal-3-edge: oklch(0.52 0.11 68);
+  --metal-3-ink: oklch(0.35 0.07 62);
+  --metal-4-hi: oklch(0.9 0.06 205);
+  --metal-4-lo: oklch(0.58 0.12 245);
+  --metal-4-edge: oklch(0.4 0.11 256);
+  --metal-4-ink: oklch(0.99 0.01 220);
 }
 
 @layer base {
@@ -262,7 +311,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
   }
 
   :focus-visible {
@@ -271,51 +320,900 @@
   }
 }
 
-/*
- * Bottom edges. The names are used all over the app, so they stay the same, but the edge is
- * now 2px and mixed from the fill colour instead of 4px in a second bright colour.
- */
+/* Bottom edges. The names are used all over the app, so they stay the same. */
 @utility shadow-chunky {
   box-shadow:
     0 1px 0 var(--edge),
-    0 1px 3px color-mix(in oklab, var(--shade) 7%, transparent);
+    0 10px 18px -16px var(--shade);
 }
 @utility shadow-chunky-primary {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--primary) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--primary) 62%, black);
 }
 @utility shadow-chunky-success {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--success) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--success) 62%, black);
 }
 @utility shadow-chunky-gold {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--gold) 68%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--gold) 62%, black);
 }
 @utility shadow-chunky-flame {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--flame) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--flame) 62%, black);
 }
 @utility shadow-chunky-berry {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--berry) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--berry) 62%, black);
 }
 @utility shadow-chunky-grape {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--grape) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--grape) 62%, black);
 }
 @utility shadow-chunky-sky {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--sky) 72%, var(--shade));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--sky) 62%, black);
 }
 @utility shadow-coin {
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--gold) 60%, var(--shade));
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--gold) 55%, black);
 }
 @utility shadow-pop {
-  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--shade) 45%, transparent);
+  box-shadow: 0 14px 28px -16px var(--shade);
 }
-/* Buttons: a darker edge under any fill colour, and a light edge for white buttons. */
 @utility btn-edge {
-  box-shadow: 0 2px 0 color-mix(in oklab, var(--shade) 28%, transparent);
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--shade) 30%, transparent);
 }
 @utility btn-edge-light {
   box-shadow: 0 2px 0 var(--edge);
 }
 @utility bg-hero {
   background: var(--background);
+}
+
+/*
+ * The Academy layer: plain CSS classes for the crafted parts of the look. Tailwind utilities
+ * still do the layout; these classes do surfaces, trims, gradients and motion.
+ * Rules: gradients stay within one hue (light to deep); no blur, no glass, no neon.
+ *
+ * Everything is inside @layer components, so a Tailwind utility on the same element still wins
+ * (for example h-8 w-8 on an ac-medallion). Do not move these rules out of the layer.
+ */
+@layer components {
+  /* Tones. Put one of these on an element, then ac-fill, ac-banner, ac-ribbon, ac-diamond or
+     ac-fillbar on the same element (or a child) picks the colour up. Blue is the default. */
+  :root,
+  .ac-tone-blue {
+    --t: var(--primary);
+    --t-hi: var(--primary-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-tone-green {
+    --t: var(--success);
+    --t-hi: var(--success-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-tone-gold {
+    --t: var(--gold);
+    --t-hi: var(--gold-hi);
+    --t-ink: var(--accent-foreground);
+  }
+  .ac-tone-flame {
+    --t: var(--flame);
+    --t-hi: var(--flame-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-tone-berry {
+    --t: var(--berry);
+    --t-hi: var(--berry-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-tone-grape {
+    --t: var(--grape);
+    --t-hi: var(--grape-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-tone-sky {
+    --t: var(--sky);
+    --t-hi: var(--sky-hi);
+    --t-ink: var(--primary-foreground);
+  }
+  .ac-fill {
+    color: var(--t-ink);
+    background: linear-gradient(160deg, var(--t-hi), var(--t));
+  }
+  .ac-edge {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 26%, transparent),
+      0 2px 0 color-mix(in oklab, var(--t) 62%, black);
+  }
+  .ac-fillbar {
+    background: linear-gradient(90deg, var(--t), var(--t-hi));
+  }
+
+  /* Page: parchment with a little grain and a soft light from the top. */
+  .ac-page {
+    background-color: var(--background);
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520' fill='none' stroke='%23785a32' stroke-opacity='0.13' stroke-width='1.2'><circle cx='260' cy='260' r='250'/><circle cx='260' cy='260' r='236'/><circle cx='260' cy='260' r='170'/><circle cx='260' cy='260' r='96'/><ellipse cx='260' cy='260' rx='250' ry='92'/><ellipse cx='260' cy='260' rx='92' ry='250'/><path d='M10 260H510M260 10V510M83 83L437 437M437 83L83 437'/><path d='M260 60L276 244L460 260L276 276L260 460L244 276L60 260L244 244Z'/><circle cx='260' cy='260' r='250' stroke-dasharray='2 10' stroke-width='10'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.28  0 0 0 0 0.12  0 0 0 0.09 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"),
+      radial-gradient(
+        120% 60% at 50% 0%,
+        color-mix(in oklab, var(--card) 70%, transparent),
+        transparent 70%
+      );
+    background-repeat: no-repeat, repeat, no-repeat;
+    background-position:
+      right -170px bottom -190px,
+      0 0,
+      0 0;
+    background-attachment: fixed;
+  }
+  .dark .ac-page {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520' fill='none' stroke='%23e6c88c' stroke-opacity='0.09' stroke-width='1.2'><circle cx='260' cy='260' r='250'/><circle cx='260' cy='260' r='236'/><circle cx='260' cy='260' r='170'/><circle cx='260' cy='260' r='96'/><ellipse cx='260' cy='260' rx='250' ry='92'/><ellipse cx='260' cy='260' rx='92' ry='250'/><path d='M10 260H510M260 10V510M83 83L437 437M437 83L83 437'/><path d='M260 60L276 244L460 260L276 276L260 460L244 276L60 260L244 244Z'/><circle cx='260' cy='260' r='250' stroke-dasharray='2 10' stroke-width='10'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.7  0 0 0 0.035 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"),
+      radial-gradient(
+        120% 60% at 50% 0%,
+        color-mix(in oklab, var(--primary) 14%, transparent),
+        transparent 70%
+      );
+  }
+
+  .ac-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.005em;
+  }
+
+  /* ---- Night-sky rail ---- */
+  .ac-rail {
+    background-color: var(--nav);
+    background-image:
+      radial-gradient(1.6px 1.6px at 18% 9%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 72% 16%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 44% 31%, var(--gold-hi) 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 84% 44%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(1.6px 1.6px at 12% 58%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 62% 69%, var(--gold-hi) 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 30% 84%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 80% 92%, var(--nav-foreground) 50%, transparent 52%),
+      linear-gradient(180deg, var(--nav) 0%, var(--nav-2) 100%);
+    box-shadow:
+      inset -1px 0 0 color-mix(in oklab, var(--gold) 55%, transparent),
+      inset -4px 0 0 color-mix(in oklab, var(--shade) 30%, transparent);
+    color: var(--nav-foreground);
+  }
+  .ac-rail::after {
+    /* a second, slower layer of stars that fades in and out */
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(2.2px 2.2px at 58% 6%, var(--gold-hi) 50%, transparent 52%),
+      radial-gradient(2px 2px at 24% 24%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(2.2px 2.2px at 76% 56%, var(--nav-foreground) 50%, transparent 52%),
+      radial-gradient(2px 2px at 40% 76%, var(--gold-hi) 50%, transparent 52%);
+    animation: ac-twinkle 5s ease-in-out infinite;
+  }
+  aside.ac-rail::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    border-radius: 999px;
+    pointer-events: none;
+    box-shadow: inset -7px -3px 0 0 color-mix(in oklab, var(--gold-hi) 85%, transparent);
+    opacity: 0.8;
+    transform: rotate(-20deg);
+  }
+  @keyframes ac-twinkle {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    50% {
+      opacity: 0.95;
+    }
+  }
+  .ac-medallion {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    color: color-mix(in oklab, var(--nav-foreground) 82%, transparent);
+    background: color-mix(in oklab, var(--nav-foreground) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--nav-foreground) 22%, transparent);
+    transition:
+      transform 150ms ease-out,
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  a:hover > .ac-medallion,
+  button:hover > .ac-medallion {
+    transform: translateY(-1px);
+    color: var(--nav-foreground);
+    background: color-mix(in oklab, var(--nav-foreground) 14%, transparent);
+  }
+  .ac-medallion[data-active="true"] {
+    color: var(--accent-foreground);
+    background: radial-gradient(
+      circle at 35% 28%,
+      var(--gold-hi),
+      var(--gold) 55%,
+      var(--gold-deep) 130%
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--gold-hi) 80%, transparent),
+      inset 0 -2px 0 color-mix(in oklab, var(--shade) 25%, transparent),
+      0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent);
+  }
+  .dark .ac-medallion[data-active="true"] {
+    background: radial-gradient(
+      circle at 35% 28%,
+      var(--gold-hi),
+      var(--gold) 55%,
+      oklch(0.56 0.11 68) 130%
+    );
+  }
+
+  /* ---- Top bar ---- */
+  .ac-topbar {
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    box-shadow:
+      inset 0 -1px 0 var(--border),
+      0 1px 0 color-mix(in oklab, var(--gold) 45%, transparent);
+  }
+
+  /* ---- Page banner: a house banner in the page's own colour, trimmed in gold ---- */
+  .ac-banner {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 12px;
+    color: var(--t-ink);
+    background: linear-gradient(
+      135deg,
+      var(--t-hi) 0%,
+      var(--t) 45%,
+      color-mix(in oklab, var(--t) 78%, var(--shade)) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--shade) 35%, transparent),
+      0 2px 0 color-mix(in oklab, var(--t) 60%, var(--shade)),
+      0 14px 24px -18px var(--shade);
+  }
+  .ac-banner::before {
+    /* gold double rule */
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 1;
+    border: 1px solid color-mix(in oklab, var(--gold-hi) 70%, transparent);
+    box-shadow:
+      inset 0 0 0 2px transparent,
+      inset 0 0 0 3px color-mix(in oklab, var(--gold-hi) 28%, transparent);
+  }
+  .ac-banner.ac-tone-gold::before {
+    border-color: color-mix(in oklab, var(--accent-foreground) 45%, transparent);
+    box-shadow:
+      inset 0 0 0 2px transparent,
+      inset 0 0 0 3px color-mix(in oklab, var(--accent-foreground) 18%, transparent);
+  }
+  .ac-banner::after {
+    /* one pass of light when the page opens */
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(105deg, transparent 40%, var(--sheen) 50%, transparent 60%);
+    background-size: 250% 100%;
+    background-position: 130% 0;
+    animation: ac-sheen 1.6s ease-out 0.2s 1 both;
+  }
+  @keyframes ac-sheen {
+    from {
+      background-position: 130% 0;
+    }
+    to {
+      background-position: -60% 0;
+    }
+  }
+  .ac-banner-body {
+    position: relative;
+    z-index: 2;
+  }
+  .ac-banner-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.85rem;
+    line-height: 1.1;
+  }
+  .ac-banner-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .ac-banner-art {
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    width: 190px;
+    height: 190px;
+    transform: translateY(-50%) rotate(-8deg);
+    z-index: 0;
+    opacity: 0.2;
+    color: var(--t-ink);
+    pointer-events: none;
+  }
+  .ac-banner-art svg {
+    width: 100%;
+    height: 100%;
+  }
+  .ac-chip-onbanner {
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background: color-mix(in oklab, var(--t-ink) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t-ink) 28%, transparent);
+  }
+
+  /* ---- Panel: a sheet of parchment with a fine double rule ---- */
+  .ac-panel {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+    box-shadow:
+      inset 0 0 0 3px var(--card),
+      inset 0 0 0 4px color-mix(in oklab, var(--border) 85%, transparent),
+      0 1px 0 var(--edge),
+      0 12px 22px -18px var(--shade);
+  }
+  .ac-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ac-panel-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.08rem;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ac-panel-title[data-size="lg"] {
+    font-size: 1.25rem;
+  }
+  .ac-diamond {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    transform: rotate(45deg);
+    border-radius: 1.5px;
+    background: linear-gradient(135deg, var(--t-hi), var(--t));
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 3px color-mix(in oklab, var(--t) 55%, transparent);
+  }
+  .ac-card {
+    border-radius: 10px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    box-shadow:
+      0 1px 0 var(--edge),
+      0 10px 18px -16px var(--shade);
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card[data-lift="true"]:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 3px 0 var(--edge),
+      0 16px 22px -16px var(--shade);
+  }
+  .ac-well {
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--wood) 9%, var(--card-2));
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--shade) 14%, transparent);
+  }
+
+  /* ---- Ribbon: a section heading on a strip of cloth with notched ends ---- */
+  .ac-ribbon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 30px 9px 26px;
+    color: oklch(0.97 0.02 88);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.12rem;
+    line-height: 1.2;
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood) 55%, var(--wood-deep));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 30%, transparent),
+      inset 0 -2px 0 color-mix(in oklab, black 22%, transparent);
+  }
+  .ac-ribbon::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 3px;
+    bottom: 3px;
+    pointer-events: none;
+    border-top: 1px dashed color-mix(in oklab, var(--gold-hi) 55%, transparent);
+    border-bottom: 1px dashed color-mix(in oklab, var(--gold-hi) 55%, transparent);
+  }
+  .ac-ribbon[class*="ac-tone-"] {
+    color: var(--t-ink);
+    background: linear-gradient(
+      180deg,
+      var(--t-hi),
+      var(--t) 55%,
+      color-mix(in oklab, var(--t) 75%, black)
+    );
+  }
+
+  /* ---- Buttons ---- */
+  .ac-btn {
+    --k: var(--primary);
+    --k-hi: var(--primary-hi);
+    color: var(--primary-foreground);
+    background: linear-gradient(180deg, var(--k-hi), var(--k));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
+      0 2px 0 color-mix(in oklab, var(--k) 62%, black),
+      0 6px 10px -8px var(--shade);
+    transition:
+      transform 100ms ease-out,
+      filter 150ms ease-out,
+      box-shadow 100ms ease-out;
+  }
+  .ac-btn:hover {
+    filter: brightness(1.06);
+  }
+  .ac-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 20%, transparent),
+      0 0 0 color-mix(in oklab, var(--k) 62%, black);
+  }
+  .ac-btn-danger,
+  .ac-btn[data-kind="danger"] {
+    --k: var(--destructive);
+    --k-hi: color-mix(in oklab, var(--destructive) 82%, white);
+  }
+  .ac-btn:disabled,
+  .ac-btn-plain:disabled {
+    filter: saturate(0.6);
+  }
+  .ac-btn-wood,
+  .ac-btn[data-kind="wood"] {
+    --k: var(--wood);
+    --k-hi: var(--wood-hi);
+    color: oklch(0.97 0.02 88);
+  }
+  .ac-btn-gold,
+  .ac-btn[data-kind="gold"] {
+    --k: var(--gold);
+    --k-hi: var(--gold-hi);
+    color: var(--accent-foreground);
+  }
+  .ac-btn-plain {
+    color: var(--foreground);
+    border: 1px solid var(--edge);
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    box-shadow: 0 2px 0 var(--edge);
+    transition:
+      transform 100ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .ac-btn-plain:hover {
+    background: var(--secondary);
+  }
+  .ac-btn-plain:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--edge);
+  }
+
+  /* ---- Coin ---- */
+  .ac-coin {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8em;
+    line-height: 1;
+    color: var(--accent-foreground);
+    background: radial-gradient(
+      circle at 34% 28%,
+      var(--gold-hi) 0%,
+      var(--gold) 52%,
+      oklch(0.62 0.12 70) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in oklab, oklch(0.5 0.1 65) 55%, transparent),
+      inset 0 0 0 3px color-mix(in oklab, var(--gold-hi) 55%, transparent),
+      0 1px 0 oklch(0.5 0.1 65);
+  }
+  .ac-coin[data-size="lg"] {
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+  }
+
+  /* ---- Bars ---- */
+  .ac-bar {
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--wood) 14%, var(--card-2));
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--shade) 22%, transparent);
+  }
+  .ac-bar > span {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--t), var(--t-hi));
+    animation: ac-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: left;
+  }
+  .ac-bar > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, var(--sheen) 50%, transparent 65%);
+    background-size: 220% 100%;
+    animation: ac-sheen 2.8s ease-in-out 1s infinite;
+  }
+  @keyframes ac-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---- Metal chips: Bronze, Silver, Gold, Diamond ---- */
+  .ac-metal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: oklch(0.99 0.01 90);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 35%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, black 18%, transparent);
+  }
+  .ac-metal[data-tier="1"] {
+    background: linear-gradient(180deg, oklch(0.66 0.1 55), oklch(0.5 0.09 48));
+  }
+  .ac-metal[data-tier="2"] {
+    background: linear-gradient(180deg, oklch(0.8 0.012 250), oklch(0.6 0.02 250));
+    color: oklch(0.22 0.02 255);
+  }
+  .ac-metal[data-tier="3"] {
+    background: linear-gradient(180deg, var(--gold-hi), oklch(0.72 0.13 78));
+    color: var(--accent-foreground);
+  }
+  .ac-metal[data-tier="4"] {
+    background: linear-gradient(180deg, oklch(0.7 0.1 220), oklch(0.48 0.11 245));
+  }
+  .ac-metal[data-off="true"] {
+    filter: saturate(0.55);
+    opacity: 0.75;
+  }
+
+  /* ---- Segmented control ---- */
+  .ac-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--edge);
+    background: color-mix(in oklab, var(--wood) 10%, var(--card-2));
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--shade) 16%, transparent);
+  }
+  .ac-seg > button {
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    transition: color 150ms ease-out;
+  }
+  .ac-seg > button:hover {
+    color: var(--foreground);
+  }
+  .ac-seg > button[aria-pressed="true"] {
+    color: oklch(0.97 0.02 88);
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
+      0 1px 0 var(--wood-deep);
+  }
+
+  /* ---- Podium ---- */
+  .ac-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+  }
+  .ac-podium-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: ac-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ac-podium-col[data-place="1"] {
+    order: 2;
+    animation-delay: 0.25s;
+  }
+  .ac-podium-col[data-place="2"] {
+    order: 1;
+    animation-delay: 0.1s;
+  }
+  .ac-podium-col[data-place="3"] {
+    order: 3;
+    animation-delay: 0s;
+  }
+  @keyframes ac-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .ac-podium-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .ac-podium-col[data-rank="1"] .ac-podium-face::before {
+    /* slow rays behind the leader */
+    content: "";
+    position: absolute;
+    width: 220%;
+    aspect-ratio: 1;
+    z-index: -1;
+    border-radius: 999px;
+    background: repeating-conic-gradient(
+      color-mix(in oklab, var(--gold) 34%, transparent) 0deg 5deg,
+      transparent 5deg 15deg
+    );
+    -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 78%);
+    mask: radial-gradient(closest-side, #000 30%, transparent 78%);
+    animation: ac-turn 36s linear infinite;
+  }
+  @keyframes ac-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .ac-step {
+    position: relative;
+    width: 100%;
+    margin-top: 10px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    box-shadow:
+      inset 0 2px 0 color-mix(in oklab, white 45%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, black 22%, transparent),
+      inset 0 -10px 16px -8px color-mix(in oklab, black 30%, transparent);
+  }
+  .ac-step::before {
+    content: "";
+    position: absolute;
+    inset: 7px 7px 0;
+    border: 1px solid color-mix(in oklab, white 40%, transparent);
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+  }
+  .ac-step[data-rank="1"] {
+    height: 124px;
+    color: var(--accent-foreground);
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 45%, oklch(0.66 0.13 74));
+  }
+  .ac-step[data-rank="2"] {
+    height: 92px;
+    color: oklch(0.25 0.02 255);
+    background: linear-gradient(
+      180deg,
+      oklch(0.9 0.008 250),
+      oklch(0.78 0.014 250) 45%,
+      oklch(0.62 0.02 250)
+    );
+  }
+  .ac-step[data-rank="3"] {
+    height: 68px;
+    color: oklch(0.98 0.01 90);
+    background: linear-gradient(
+      180deg,
+      oklch(0.72 0.1 58),
+      oklch(0.6 0.1 52) 45%,
+      oklch(0.46 0.085 46)
+    );
+  }
+  .ac-step-rank {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ac-step-rank svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  /* ---- Ranked rows ---- */
+  .ac-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    box-shadow: 0 1px 0 var(--edge);
+  }
+  .ac-row[data-me="true"] {
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 1px var(--primary),
+      0 1px 0 var(--primary-deep);
+  }
+  .ac-row-rank {
+    width: 2ch;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Notices ---- */
+  .ac-note {
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid;
+    border-left-width: 4px;
+  }
+
+  /* ---- Seal: a wax seal holding an icon ---- */
+  .ac-seal {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    color: var(--t-ink);
+  }
+  .ac-seal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+    background: radial-gradient(
+      circle at 36% 30%,
+      var(--t-hi),
+      var(--t) 60%,
+      color-mix(in oklab, var(--t) 70%, black)
+    );
+    box-shadow:
+      inset 0 0 0 5px color-mix(in oklab, black 12%, transparent),
+      inset 0 2px 0 color-mix(in oklab, white 30%, transparent),
+      0 2px 0 color-mix(in oklab, var(--t) 55%, black);
+  }
+  .ac-seal > * {
+    position: relative;
+    width: 46%;
+    height: 46%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ac-rail::after,
+    .ac-banner::after,
+    .ac-bar > span,
+    .ac-bar > span::after,
+    .ac-podium-col,
+    .ac-podium-col[data-rank="1"] .ac-podium-face::before {
+      animation: none;
+    }
+    .ac-rail::after {
+      opacity: 0.5;
+    }
+  }
+
+  /* ---- Badge shield (BadgeIcon.tsx) ---- */
+  .ac-shield {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 0 color-mix(in oklab, var(--shade) 28%, transparent));
+  }
+  .ac-shield[data-tier="0"] {
+    filter: none;
+    opacity: 0.85;
+  }
+  .ac-shield svg {
+    display: block;
+  }
+  .ac-shield-glint {
+    animation: ac-glint 4.5s ease-in-out infinite;
+  }
+  @keyframes ac-glint {
+    0%,
+    55% {
+      transform: skewX(-20deg) translateX(0);
+    }
+    85%,
+    100% {
+      transform: skewX(-20deg) translateX(190px);
+    }
+  }
+
+  /* ---- Owl (Mascot.tsx) ---- */
+  .ac-owl-lid {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    transform: scaleY(0);
+    animation: ac-blink 5.5s infinite;
+  }
+  @keyframes ac-blink {
+    0%,
+    93%,
+    100% {
+      transform: scaleY(0);
+    }
+    96% {
+      transform: scaleY(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ac-shield-glint,
+    .ac-owl-lid {
+      animation: none;
+    }
+  }
 }
 
 .google-auth {

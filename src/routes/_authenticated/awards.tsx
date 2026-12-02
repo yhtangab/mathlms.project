@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Check, GripVertical, Minus, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { Notice, PageHeader, Panel } from "@/components/PageParts";
+import { Notice, PageHeader, Panel, Ribbon } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
 import { useApp, type Redemption, type Reward } from "@/lib/app-store";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,9 +100,9 @@ function StudentAwards() {
       )}
 
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-        <section className="rounded-lg border border-border border-l-4 border-l-gold bg-card p-5 shadow-chunky">
+        <section className="ac-panel p-5">
           <p className="text-sm text-muted-foreground">Your balance</p>
-          <p className="mt-1 text-4xl font-semibold tabular-nums">{balance}</p>
+          <p className="ac-display mt-1 text-4xl font-bold tabular-nums">{balance}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {coins(coinsEarned(me))} earned, {coins(me.coinsSpent ?? 0)} spent
           </p>
@@ -120,7 +120,7 @@ function StudentAwards() {
         </Panel>
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold">Rewards</h2>
+      <Ribbon className="mt-8">Rewards</Ribbon>
       {shop.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">No rewards have been added yet.</p>
       ) : (
@@ -129,10 +129,7 @@ function StudentAwards() {
             const next = nextAvailable(r);
             const short = r.cost - balance;
             return (
-              <div
-                key={r.id}
-                className="flex flex-col rounded-lg border border-border bg-card p-4 shadow-chunky"
-              >
+              <div key={r.id} className="ac-card flex flex-col p-4" data-lift="true">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-muted text-xl">
                     {r.emoji}

@@ -1,7 +1,14 @@
 import { chapterOfLabel, termSummary, type Assessment } from "@/lib/assessments";
 import { coinBalance } from "@/lib/coins";
-import { level, type MathSet, type Student } from "@/lib/data";
-import { badgeProgress, badgeRewardGrants, highestBadges, type BadgeStats } from "./badges";
+import { type MathSet, type Student } from "@/lib/data";
+import {
+  badgeProgress,
+  badgeRewardGrants,
+  fullProgressChapters,
+  highestBadges,
+  type BadgeStats,
+} from "./badges";
+import { expBreakdown, levelFromExp, totalExp, type ExpInput } from "./levels";
 import {
   DEFAULT_COSMETICS,
   type Cosmetics,
@@ -464,7 +471,7 @@ export interface GameOutput {
 
 type ProfileBase = Omit<
   GameProfile,
-  "mathCoins" | "rewardCoins" | "rewardsSpendable" | "exp" | "level" | "rewards"
+  "mathCoins" | "rewardCoins" | "rewardsSpendable" | "exp" | "level" | "expSources" | "rewards"
 >;
 
 /**
@@ -483,6 +490,7 @@ export function buildGameProfiles(input: GameInput): GameOutput {
 
   const grants: RewardGrant[] = [];
   const bases = new Map<string, ProfileBase>();
+  const expInputs = new Map<string, ExpInput>();
   const badgePins = new Map<string, PublicBadge[]>();
   const badgeValues = new Map<string, Record<string, number>>();
   for (const [set, list] of bySet) {
@@ -500,7 +508,8 @@ export function buildGameProfiles(input: GameInput): GameOutput {
       const assessments = s.assessments ?? [];
       const own = standings.get(s.id) ?? [];
       grants.push(...rankRewardGrants(s.id, own));
-      const homework = summarizeHomework(s.id, homeworkFromAssessments(assessments, released));
+      const homeworkRecords = homeworkFromAssessments(assessments, released);
+      const homework = summarizeHomework(s.id, homeworkRecords);
       grants.push(...homework.grants);
       const stats = input.badgeStats;
       const days = stats?.boardDays?.get(s.id) ?? { top1: 0, top3: 0, top10: 0 };
@@ -522,6 +531,29 @@ export function buildGameProfiles(input: GameInput): GameOutput {
         stats?.defs?.length ? stats.defs : undefined,
       );
       grants.push(...badgeRewardGrants(s.id, progress));
+      const ownQuizzes = quizzesByStudent.get(s.id) ?? [];
+      const ownSelfChecks = stats?.selfChecks?.get(s.id) ?? [];
+      const cards = stats?.cards?.get(s.id);
+      expInputs.set(s.id, {
+        quizPercents: ownQuizzes.flatMap((q) => (q.percent === null ? [] : [q.percent])),
+        homeworkSubmitted: homeworkRecords.filter((h) => h.status === "SUBMITTED").length,
+        videosWatched: watchedByChapter
+          ? [...watchedByChapter.values()].reduce((t, n) => t + n, 0)
+          : 0,
+        selfChecks: ownSelfChecks.length,
+        chaptersComplete: fullProgressChapters({
+          quizzes: ownQuizzes,
+          selfChecks: ownSelfChecks,
+          ...(videosByChapter ? { videosByChapter } : {}),
+          ...(watchedByChapter ? { watchedByChapter } : {}),
+        }),
+        checkinDays: stats?.checkinDays?.get(s.id) ?? 0,
+        mistakesMastered: stats?.masteredMistakes?.get(s.id) ?? 0,
+        classVoice: input.voiceCounts?.get(s.id) ?? 0,
+        badgeTiers: highestBadges(progress).map((b) => b.tier),
+        ...(cards ? { cards } : {}),
+        teacherBonus: s.xp,
+      });
       badgePins.set(s.id, highestBadges(progress));
       badgeValues.set(s.id, Object.fromEntries(progress.map((b) => [b.def.id, b.value])));
       const terms = [termResult(assessments, 1), termResult(assessments, 2)];
@@ -556,7 +588,11 @@ export function buildGameProfiles(input: GameInput): GameOutput {
     if (!base) continue;
     const rewards = rewardsByStudent.get(s.id) ?? [];
     const rewardCoins = rewards.reduce((t, e) => t + e.mc, 0);
-    const exp = s.xp + rewards.reduce((t, e) => t + e.exp, 0);
+    const expSources = expBreakdown({
+      ...(expInputs.get(s.id) ?? {}),
+      rankRewards: rewards.reduce((t, e) => t + e.exp, 0),
+    });
+    const exp = totalExp(expSources);
     const pins = badgePins.get(s.id) ?? [];
     const values = badgeValues.get(s.id);
     profiles.set(s.id, {
@@ -566,7 +602,8 @@ export function buildGameProfiles(input: GameInput): GameOutput {
       rewardsSpendable: spendable,
       mathCoins: coinBalance(s) + (spendable ? rewardCoins : 0),
       exp,
-      level: level(exp),
+      level: levelFromExp(exp),
+      expSources,
       ...(pins.length ? { badges: pins } : {}),
       ...(values ? { badgeValues: values } : {}),
     });

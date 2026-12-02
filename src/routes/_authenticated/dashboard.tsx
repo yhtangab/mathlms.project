@@ -11,6 +11,7 @@ import { CompetencyRadar } from "@/components/game/CompetencyRadar";
 import { QuizTrajectory } from "@/components/game/QuizTrajectory";
 import { ScoreComposition } from "@/components/game/ScoreComposition";
 import { useApp } from "@/lib/app-store";
+import { levelProgress, rankLabel } from "@/lib/gamification/levels";
 import { COIN_NAME, reasonLabel } from "@/lib/coins";
 import {
   TERM_WEIGHTS,
@@ -48,8 +49,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 const COLLAPSED_ROWS = 3;
-const EXP_PER_LEVEL = 1000;
-
 const PAGE_SECTIONS = [
   { id: "homework", label: "Homework" },
   { id: "scores", label: "Scores" },
@@ -110,7 +109,7 @@ function Dashboard() {
   const shownRewards = rewards.slice(0, shownRewardCount);
   const shownCoins = coins.slice(0, Math.max(0, shownRewardCount - shownRewards.length));
   const exp = game?.exp ?? me.xp;
-  const level = game?.level ?? Math.floor(exp / EXP_PER_LEVEL) + 1;
+  const lv = levelProgress(exp);
   const firstName = me.name.split(" ")[0] ?? me.name;
   const cosmetics = cosmeticsOf(me.id);
   const classText = me.className
@@ -123,10 +122,7 @@ function Dashboard() {
         title={`Welcome back, ${firstName}`}
         description={`${me.set} Mathematics${classText}`}
         actions={
-          <Link
-            to="/profile"
-            className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1 pr-3"
-          >
+          <Link to="/profile" className="ac-chip-onbanner flex items-center gap-2 py-1 pl-1 pr-3">
             <AvatarBadge
               avatarId={cosmetics.avatarId}
               frameId={cosmetics.equippedFrameId}
@@ -302,23 +298,11 @@ function Dashboard() {
       </section>
 
       <section id="scores" className="mt-8 scroll-mt-40 md:scroll-mt-16">
-        <section
-          aria-label="Term score"
-          className="rounded-xl border-2 border-border bg-card p-4 shadow-chunky md:p-5"
-        >
+        <section aria-label="Term score" className="ac-panel p-4 md:p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex rounded-full bg-muted p-1" role="group" aria-label="Choose a term">
+            <div className="ac-seg" role="group" aria-label="Choose a term">
               {([1, 2] as const).map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  onClick={() => setTerm(t)}
-                  aria-pressed={term === t}
-                  className={cn(
-                    "rounded-full px-4 py-1.5 text-sm font-bold",
-                    term === t ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-                  )}
-                >
+                <button type="button" key={t} onClick={() => setTerm(t)} aria-pressed={term === t}>
                   Term {t}
                 </button>
               ))}
@@ -333,7 +317,7 @@ function Dashboard() {
               <p className="text-sm font-semibold text-muted-foreground">
                 Term {term} academic score
               </p>
-              <p className="mt-1 font-display text-5xl font-extrabold tabular-nums">
+              <p className="ac-display mt-1 text-5xl font-bold tabular-nums">
                 {result.total ?? "—"}
                 <span className="text-xl font-semibold text-muted-foreground"> / 200</span>
               </p>
@@ -398,22 +382,24 @@ function Dashboard() {
           <StatCard
             appearance="soft"
             tone="grape"
-            label={`Level ${level}`}
+            label={`Level ${lv.level} · ${rankLabel(lv.level)}`}
             value={String(exp)}
             suffix="EXP"
             note={
-              <span className="mt-1 block h-2 overflow-hidden rounded-full bg-grape/20">
-                <span
-                  className="block h-full rounded-full bg-grape"
-                  style={{ width: `${((exp % EXP_PER_LEVEL) / EXP_PER_LEVEL) * 100}%` }}
-                />
-              </span>
+              <>
+                <span className="ac-bar mt-1 block">
+                  <span className="ac-tone-grape" style={{ width: `${lv.percent}%` }} />
+                </span>
+                <span className="mt-1 block">
+                  {lv.atCap ? "Top level reached" : `${lv.toNext} EXP to Level ${lv.level + 1}`}
+                </span>
+              </>
             }
           />
           <StatCard
             appearance="soft"
             tone="flame"
-            label="Homework streak 🔥"
+            label="Homework streak"
             value={String(game?.homeworkStreak ?? 0)}
             suffix="in a row"
             note={game ? `${game.missingHomeworkCount} missing so far` : null}

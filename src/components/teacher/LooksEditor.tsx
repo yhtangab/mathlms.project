@@ -96,9 +96,13 @@ export function LooksEditor({ kind = "all" }: { kind?: "all" | "avatar" | "frame
                           size="md"
                         />
                       ) : section === "avatar" ? (
-                        <span className="text-3xl leading-none" aria-hidden="true">
-                          {grant.startsWith("avatar-") ? avatarById(grant).emoji : "🙂"}
-                        </span>
+                        avatarById(grant).glyph ? (
+                          <AvatarBadge avatarId={grant} frameId={null} size="md" />
+                        ) : (
+                          <span className="text-3xl leading-none" aria-hidden="true">
+                            {grant.startsWith("avatar-") ? avatarById(grant).emoji : "🙂"}
+                          </span>
+                        )
                       ) : (
                         <TitleTag titleId={grant} />
                       )}

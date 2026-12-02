@@ -181,7 +181,7 @@ function ChapterPage() {
           }
           bodyClassName="px-5 py-1"
         >
-          <ul className="divide-y-2 divide-border">
+          <ul className="divide-y divide-border">
             {dueHomework.map((h) => {
               const status = dueStatus(h.due_at);
               return (
@@ -321,7 +321,7 @@ function ChapterPage() {
 
       {quizzes.length > 0 && (
         <Panel tone="grape" className="mt-6" title="My quiz results for this chapter">
-          <ul className="divide-y-2 divide-border">
+          <ul className="divide-y divide-border">
             {quizzes.map((q) => {
               const p = percent(q);
               return (

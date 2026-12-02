@@ -101,10 +101,10 @@ function Login() {
   };
 
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-nav">
+    <main className="ac-page relative flex min-h-screen flex-col overflow-hidden">
       <Shapes />
       <div className="relative flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border-2 border-border bg-card p-8 shadow-pop">
+        <div className="ac-panel w-full max-w-md p-8">
           <div className="flex items-center gap-3">
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold text-accent-foreground shadow-chunky-gold">
               <GraduationCap className="h-6 w-6" aria-hidden="true" />

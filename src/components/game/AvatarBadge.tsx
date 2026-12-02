@@ -1,3 +1,5 @@
+import { AvatarGlyph } from "@/components/game/avatar-glyphs";
+import { LEVEL_FRAME_CSS } from "@/components/game/level-css";
 import { useApp } from "@/lib/app-store";
 import { avatarById, frameFromLooks, titleAppearance } from "@/lib/gamification/catalog";
 import { TONES } from "@/lib/tones";
@@ -135,7 +137,7 @@ const FRAME_CSS = `
 
 /** Adds the frame styles to the page. AppShell renders this once. */
 export function FrameStyles() {
-  return <style>{FRAME_CSS}</style>;
+  return <style>{FRAME_CSS + LEVEL_FRAME_CSS}</style>;
 }
 
 type Size = "sm" | "md" | "lg" | "xl";
@@ -176,7 +178,13 @@ export function AvatarBadge({
           SIZES[size],
         )}
       >
-        {avatar.emoji}
+        {avatar.glyph ? (
+          <span className="block h-[68%] w-[68%]">
+            <AvatarGlyph id={avatar.glyph} />
+          </span>
+        ) : (
+          avatar.emoji
+        )}
       </span>
       {frame.style === "gold" && size !== "sm" ? (
         <span

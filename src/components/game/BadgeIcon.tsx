@@ -1,76 +1,140 @@
+import { useId } from "react";
+import {
+  Award,
+  Brain,
+  Crown,
+  Dumbbell,
+  Flame,
+  Hand,
+  Medal,
+  Rocket,
+  ShieldCheck,
+  Star,
+  Target,
+  TrendingUp,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { TIER_NAMES, type Tier } from "@/lib/gamification/badges";
-import { cn } from "@/lib/utils";
 
-/** Fill and edge for each tier, from the theme tokens. */
-const TIER_COLORS: Record<Tier, { fill: string; edge: string; shine: string }> = {
-  0: { fill: "var(--muted)", edge: "var(--border)", shine: "var(--card)" },
-  1: { fill: "var(--bronze)", edge: "var(--flame-deep)", shine: "var(--gold)" },
-  2: { fill: "var(--silver)", edge: "var(--muted-foreground)", shine: "var(--card)" },
-  3: { fill: "var(--gold)", edge: "var(--gold-deep)", shine: "var(--card)" },
-  4: { fill: "var(--sky)", edge: "var(--grape)", shine: "var(--card)" },
+/** One line icon for each badge id. A badge without an entry gets a star. */
+const BADGE_ICONS: Record<string, LucideIcon> = {
+  "full-marks": ShieldCheck,
+  "homework-hero": Flame,
+  "topic-master": Target,
+  "active-voice": Hand,
+  "comeback-kid": Rocket,
+  "mistake-conqueror": Brain,
+  "daily-streak": Zap,
+  "cq-top1": Medal,
+  "cq-top3": Award,
+  "cq-bottom3": Dumbbell,
+  "board-top1": Crown,
+  "board-top3": Award,
+  "board-top10": TrendingUp,
 };
 
-/** A shield-shaped badge in its tier colour, with the badge emoji in the middle. */
+/**
+ * A shield in the metal of its tier (stone when locked, then bronze, silver, gold, diamond)
+ * with the badge's icon set into it. The metals are the --metal-* tokens in src/styles.css.
+ *
+ * `emoji` is still accepted so old callers compile, but it is not drawn. Pass `id`.
+ */
 export function BadgeIcon({
-  emoji,
+  id,
   tier,
   size = 96,
   label,
 }: {
-  emoji: string;
+  /** The badge id, e.g. "homework-hero". Picks the icon. */
+  id?: string;
+  /** No longer drawn. */
+  emoji?: string;
   tier: Tier;
   size?: number;
   /** Shown on hover. Defaults to the tier name. */
   label?: string;
 }) {
-  const c = TIER_COLORS[tier];
-  const id = `badge-shine-${tier}`;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const Icon = (id ? BADGE_ICONS[id] : undefined) ?? Star;
+  const m = (part: "hi" | "lo" | "edge" | "ink") => `var(--metal-${tier}-${part})`;
+  const tiny = size < 40;
   return (
     <span
-      className={cn(
-        "relative inline-grid shrink-0 place-items-center",
-        tier === 4 && "motion-safe:animate-pulse",
-      )}
+      className="ac-shield"
+      data-tier={tier}
       style={{ width: size, height: size }}
       title={label ?? TIER_NAMES[tier]}
     >
-      <svg
-        viewBox="0 0 100 100"
-        width={size}
-        height={size}
-        aria-hidden="true"
-        className="absolute inset-0"
-      >
+      <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={c.shine} stopOpacity="0.7" />
-            <stop offset="0.45" stopColor={c.shine} stopOpacity="0" />
+          <linearGradient id={`${uid}-face`} x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" style={{ stopColor: m("hi") }} />
+            <stop offset="1" style={{ stopColor: m("lo") }} />
           </linearGradient>
+          <linearGradient id={`${uid}-rim`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: m("lo") }} />
+            <stop offset="1" style={{ stopColor: m("edge") }} />
+          </linearGradient>
+          <clipPath id={`${uid}-clip`}>
+            <path d="M50 11 L81 22.5 L81 50 C81 68 68.5 81.5 50 89 C31.5 81.5 19 68 19 50 L19 22.5 Z" />
+          </clipPath>
         </defs>
         <path
-          d="M50 4 L88 18 L88 50 C88 72 72 88 50 96 C28 88 12 72 12 50 L12 18 Z"
-          fill={c.fill}
-          stroke={c.edge}
-          strokeWidth="5"
+          d="M50 3 L89 17 L89 50 C89 73 73 89 50 97 C27 89 11 73 11 50 L11 17 Z"
+          fill={`url(#${uid}-rim)`}
+          stroke={m("edge")}
+          strokeWidth={tiny ? 3 : 1.5}
           strokeLinejoin="round"
         />
         <path
-          d="M50 12 L80 23 L80 50 C80 67 68 80 50 87 C32 80 20 67 20 50 L20 23 Z"
-          fill={`url(#${id})`}
+          d="M50 11 L81 22.5 L81 50 C81 68 68.5 81.5 50 89 C31.5 81.5 19 68 19 50 L19 22.5 Z"
+          fill={`url(#${uid}-face)`}
         />
-        {tier === 4 ? (
-          <g fill="var(--card)">
-            <path d="M22 26 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 z" opacity="0.9" />
-            <path d="M74 66 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" opacity="0.8" />
-          </g>
-        ) : null}
+        {tiny ? null : (
+          <>
+            <path
+              d="M50 11 L81 22.5 L81 50 C81 68 68.5 81.5 50 89 C31.5 81.5 19 68 19 50 L19 22.5 Z"
+              fill="none"
+              stroke={m("edge")}
+              strokeWidth={0.8}
+              opacity={0.55}
+            />
+            <g clipPath={`url(#${uid}-clip)`}>
+              <path
+                d="M10 6 L58 6 L26 96 L10 96 Z"
+                fill="white"
+                opacity={tier === 0 ? 0.12 : 0.22}
+              />
+              {tier >= 3 ? (
+                <rect
+                  className="ac-shield-glint"
+                  x={-40}
+                  y={0}
+                  width={22}
+                  height={100}
+                  fill="white"
+                  opacity={0.5}
+                  transform="skewX(-20)"
+                />
+              ) : null}
+            </g>
+          </>
+        )}
       </svg>
-      <span
-        className={cn("relative leading-none", tier === 0 && "opacity-40 grayscale")}
-        style={{ fontSize: size * 0.38 }}
-      >
-        {emoji}
-      </span>
+      <Icon
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "46%",
+          width: size * (tiny ? 0.5 : 0.36),
+          height: size * (tiny ? 0.5 : 0.36),
+          transform: "translate(-50%, -50%)",
+          color: m("ink"),
+          strokeWidth: tiny ? 2.6 : 2,
+        }}
+      />
     </span>
   );
 }

@@ -119,13 +119,11 @@ function Courses() {
         description="Watch the videos, tick your self-check and sit the chapter quiz to fill each bar."
         actions={
           <div className="flex gap-2">
-            <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-bold tabular-nums">
+            <span className="ac-chip-onbanner flex items-center gap-1.5 tabular-nums">
               <Star className="h-4 w-4 fill-current" aria-hidden="true" />
               {starTotal} / {CHAPTERS.length * 3}
             </span>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold tabular-nums">
-              {average}% done
-            </span>
+            <span className="ac-chip-onbanner tabular-nums">{average}% done</span>
           </div>
         }
       />
@@ -139,7 +137,7 @@ function Courses() {
               <Link
                 to="/courses/$chapter"
                 params={{ chapter: String(c.id) }}
-                className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-chunky transition-transform hover:-translate-y-0.5"
+                className="ac-card group flex h-full flex-col p-5"
               >
                 <div className="flex items-start gap-3">
                   <span
@@ -166,11 +164,8 @@ function Courses() {
                     <span>Progress</span>
                     <span className="tabular-nums text-foreground">{completion.percent}%</span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={cn("h-full rounded-full transition-all", tone.bar)}
-                      style={{ width: `${completion.percent}%` }}
-                    />
+                  <div className="ac-bar mt-1.5">
+                    <span className={tone.tone} style={{ width: `${completion.percent}%` }} />
                   </div>
                 </div>
 

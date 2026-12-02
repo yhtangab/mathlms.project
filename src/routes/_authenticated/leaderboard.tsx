@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Crown, Medal } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Notice, PageHeader, Panel } from "@/components/PageParts";
 import { AnonymousAvatar, AvatarBadge, TitleTags } from "@/components/game/AvatarBadge";
 import { BadgeIcon } from "@/components/game/BadgeIcon";
+import { OwlMascot } from "@/components/game/Mascot";
 import { useApp } from "@/lib/app-store";
 import { BADGES, TIER_NAMES } from "@/lib/gamification/badges";
 import type {
@@ -42,18 +44,8 @@ const METRICS: { id: BoardMetric; label: string }[] = [
   { id: "exp", label: "EXP" },
 ];
 
-/** Podium positions (height and column) and medal colours. */
-const PODIUM = [
-  {
-    place: 1,
-    medal: "🥇",
-    height: "h-28",
-    color: "bg-gold text-accent-foreground",
-    order: "order-2",
-  },
-  { place: 2, medal: "🥈", height: "h-20", color: "bg-silver text-foreground", order: "order-1" },
-  { place: 3, medal: "🥉", height: "h-14", color: "bg-bronze text-white", order: "order-3" },
-];
+/** Podium columns, left to right on screen: 2nd, 1st, 3rd (the CSS does the ordering). */
+const PODIUM_PLACES = [1, 2, 3] as const;
 
 function Segmented<T extends string | number>({
   options,
@@ -67,17 +59,13 @@ function Segmented<T extends string | number>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap rounded-full bg-muted p-1">
+    <div role="group" aria-label={label} className="ac-seg">
       {options.map((o) => (
         <button
           type="button"
           key={String(o.id)}
           onClick={() => onChange(o.id)}
           aria-pressed={value === o.id}
-          className={cn(
-            "rounded-full px-3.5 py-1.5 text-sm font-bold",
-            value === o.id ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-          )}
         >
           {o.label}
         </button>
@@ -116,7 +104,7 @@ function BadgePins({ badges }: { badges: PublicBadge[] | undefined }) {
               onMouseLeave={() => setOpenId((current) => (current === badge.id ? null : current))}
               onClick={() => setOpenId(open ? null : badge.id)}
             >
-              <BadgeIcon emoji={badge.emoji} tier={badge.tier} size={22} label={name} />
+              <BadgeIcon id={badge.id} tier={badge.tier} size={22} label={name} />
             </button>
             {open && (
               <span className="absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background shadow-md">
@@ -171,17 +159,8 @@ function LeaderboardPage() {
     const mine = entry.studentId === me.id;
     const hidden = revealAll && entry.rank > 10;
     return (
-      <li
-        key={entry.studentId}
-        className={cn(
-          "flex items-center gap-3 rounded-xl border-2 px-3 py-2",
-          mine ? "border-primary bg-primary/5" : "border-border bg-card",
-          hidden && "opacity-70",
-        )}
-      >
-        <span className="w-8 text-center text-lg font-bold tabular-nums text-muted-foreground">
-          {entry.rank}
-        </span>
+      <li key={entry.studentId} className={cn("ac-row", hidden && "opacity-70")} data-me={mine}>
+        <span className="ac-row-rank">{entry.rank}</span>
         <AvatarBadge avatarId={c.avatarId} frameId={c.equippedFrameId} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">
@@ -253,23 +232,22 @@ function LeaderboardPage() {
         </div>
       ) : (
         <>
-          <section aria-label="Top 3" className="mt-8 grid grid-cols-3 items-end gap-3">
-            {PODIUM.map((p) => {
-              const entry = podium[p.place - 1];
-              if (!entry) return <div key={p.place} className={p.order} />;
+          <section aria-label="Top 3" className="ac-podium mt-10">
+            {PODIUM_PLACES.map((place) => {
+              const entry = podium[place - 1];
+              if (!entry) return <div key={place} className="ac-podium-col" data-place={place} />;
               const c = cosmeticsOf(entry.studentId);
-              // Tied students share a rank, so the medal follows the rank, not the position.
-              const medal = PODIUM.find((x) => x.place === entry.rank) ?? p;
+              // Tied students share a rank, so the metal follows the rank, not the position.
+              const metal = Math.min(3, entry.rank);
               return (
-                <div
-                  key={p.place}
-                  className={cn("flex flex-col items-center text-center", p.order)}
-                >
-                  <AvatarBadge
-                    avatarId={c.avatarId}
-                    frameId={c.equippedFrameId}
-                    size={p.place === 1 ? "xl" : "lg"}
-                  />
+                <div key={place} className="ac-podium-col" data-place={place} data-rank={metal}>
+                  <div className="ac-podium-face">
+                    <AvatarBadge
+                      avatarId={c.avatarId}
+                      frameId={c.equippedFrameId}
+                      size={place === 1 ? "xl" : "lg"}
+                    />
+                  </div>
                   <p className="mt-3 line-clamp-2 text-sm font-bold">
                     {entry.name}
                     {entry.studentId === me.id ? " (You)" : ""}
@@ -279,15 +257,11 @@ function LeaderboardPage() {
                   <p className="mt-1 text-sm font-bold tabular-nums">
                     {scoreText(board, entry.score)}
                   </p>
-                  <div
-                    className={cn(
-                      "mt-2 grid w-full place-items-center rounded-t-xl text-2xl font-bold",
-                      p.height,
-                      medal.color,
-                    )}
-                  >
-                    <span>
-                      {medal.medal} #{entry.rank}
+                  <div className="ac-step" data-rank={metal}>
+                    <span className="ac-step-rank">
+                      {metal === 1 ? <Crown aria-hidden="true" /> : <Medal aria-hidden="true" />}
+                      <span className="sr-only">Rank </span>
+                      {entry.rank}
                     </span>
                   </div>
                 </div>
@@ -295,7 +269,7 @@ function LeaderboardPage() {
             })}
           </section>
 
-          {rest.length > 0 ? <ol className="mt-6 space-y-2">{rest.map((e) => row(e))}</ol> : null}
+          {rest.length > 0 ? <ol className="space-y-2">{rest.map((e) => row(e))}</ol> : null}
 
           {!revealAll && board.anonymousCodes.length > 0 ? (
             <Panel
@@ -311,8 +285,8 @@ function LeaderboardPage() {
                     <li
                       key={code}
                       className={cn(
-                        "flex items-center gap-2 rounded-lg border-2 px-2.5 py-2 text-xs font-semibold",
-                        mine ? "border-primary bg-primary/5" : "border-border",
+                        "ac-card flex items-center gap-2 px-2.5 py-2 text-xs font-semibold",
+                        mine && "ring-2 ring-primary",
                       )}
                     >
                       <AnonymousAvatar />
@@ -330,18 +304,14 @@ function LeaderboardPage() {
       )}
 
       {!teacherView ? (
-        <div className="sticky bottom-3 z-20 mt-8 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card px-4 py-3 shadow-pop">
-          <AvatarBadge
-            avatarId={cosmeticsOf(me.id).avatarId}
-            frameId={cosmeticsOf(me.id).equippedFrameId}
-            size="sm"
-          />
+        <div className="ac-panel sticky bottom-3 z-20 mt-8 flex flex-wrap items-center gap-3 px-4 py-2">
+          <OwlMascot size={48} />
           <p className="flex-1 font-bold">
             {!standing || standing.display === "—"
               ? "You do not have a score on this board yet."
               : standing.isTop10
-                ? `Your Rank: ${standing.display} 🎉`
-                : `Your Rank: 10+ (Only ${standing.gapToTop10 ?? 0} ${unit} away from Top 10! 💪)`}
+                ? `Your rank: ${standing.display}`
+                : `Your rank: 10+. Only ${standing.gapToTop10 ?? 0} ${unit} away from the top 10.`}
           </p>
           {standing?.score !== null && standing?.score !== undefined && board ? (
             <span className="font-bold tabular-nums text-muted-foreground">

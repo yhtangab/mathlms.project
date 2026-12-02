@@ -46,19 +46,9 @@ function ActivityPage() {
           title="Class activity"
           description={`3D lucky draw and quick ${COIN_NAME} for ${set}`}
           actions={
-            <div className="flex rounded-md border border-border bg-card p-0.5">
+            <div className="ac-seg" role="group" aria-label="Set">
               {SETS.map((x) => (
-                <button
-                  type="button"
-                  key={x}
-                  onClick={() => setSet(x)}
-                  className={cn(
-                    "rounded px-4 py-1.5 text-sm font-semibold",
-                    set === x
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
+                <button type="button" key={x} onClick={() => setSet(x)} aria-pressed={set === x}>
                   {x}
                 </button>
               ))}
@@ -209,7 +199,7 @@ function QuickPoints({ list }: { list: Student[] }) {
         </ul>
       )}
 
-      <div className="sticky bottom-3 mt-4 flex flex-wrap items-end gap-3 rounded-md border border-border bg-card p-3 shadow-lg">
+      <div className="ac-panel sticky bottom-3 mt-4 flex flex-wrap items-end gap-3 p-3">
         <div>
           <p className="mb-1 text-xs font-semibold text-muted-foreground">Amount</p>
           <div className="flex flex-wrap items-center gap-1">

@@ -83,9 +83,11 @@ function ExamCountdown({ exam }: { exam: ExamDate | null }) {
   }, []);
   if (!exam) {
     return (
-      <section className="mt-6 rounded-xl bg-nav p-5 text-nav-foreground shadow-pop">
-        <p className="font-bold">No test or exam date has been set yet.</p>
-        <p className="text-sm opacity-80">Your teacher will add the next one here.</p>
+      <section className="ac-rail relative mt-6 overflow-hidden rounded-xl p-5 text-nav-foreground">
+        <div className="relative z-[1]">
+          <p className="font-bold">No test or exam date has been set yet.</p>
+          <p className="text-sm opacity-80">Your teacher will add the next one here.</p>
+        </div>
       </section>
     );
   }
@@ -99,26 +101,30 @@ function ExamCountdown({ exam }: { exam: ExamDate | null }) {
   return (
     <section
       aria-label="Countdown"
-      className="mt-6 rounded-xl bg-nav p-5 text-nav-foreground shadow-pop"
+      className="ac-rail relative mt-6 overflow-hidden rounded-xl p-5 text-nav-foreground"
     >
-      <p className="text-sm font-semibold opacity-80">Next up</p>
-      <p className="text-xl font-bold">{exam.title}</p>
-      <p className="text-sm opacity-80">
-        {new Date(exam.startsAt).toLocaleString("en-GB", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </p>
-      <div className="mt-4 grid max-w-md grid-cols-4 gap-2" aria-live="off">
-        {cells.map(([value, label]) => (
-          <div key={label} className="rounded-xl bg-white/10 px-2 py-3 text-center">
-            <p className="text-3xl font-bold tabular-nums">{String(value).padStart(2, "0")}</p>
-            <p className="text-xs font-semibold opacity-80">{label}</p>
-          </div>
-        ))}
+      <div className="relative z-[1]">
+        <p className="text-sm font-semibold opacity-80">Next up</p>
+        <p className="text-xl font-bold">{exam.title}</p>
+        <p className="text-sm opacity-80">
+          {new Date(exam.startsAt).toLocaleString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+        <div className="mt-4 grid max-w-md grid-cols-4 gap-2" aria-live="off">
+          {cells.map(([value, label]) => (
+            <div key={label} className="rounded-xl bg-white/10 px-2 py-3 text-center">
+              <p className="ac-display text-3xl font-bold tabular-nums">
+                {String(value).padStart(2, "0")}
+              </p>
+              <p className="text-xs font-semibold opacity-80">{label}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -183,7 +189,7 @@ function DailyCheckin({
       description={`One question a day. Every ${CHECKINS_PER_COIN} check-ins earn 1 Math Coin.`}
       actions={
         <span className="rounded-full bg-gold/30 px-3 py-1 text-xs font-bold text-gold-deep">
-          ⚡ {streak.current} day{streak.current === 1 ? "" : "s"} in a row
+          {streak.current} day{streak.current === 1 ? "" : "s"} in a row
         </span>
       }
     >
@@ -216,11 +222,7 @@ function DailyCheckin({
       {answered ? (
         <div className="mt-3 rounded-lg bg-muted/60 p-3 text-sm">
           <p className="font-bold">
-            {done
-              ? done.correct
-                ? "✅ You got it right today."
-                : "You checked in today."
-              : "Saved!"}{" "}
+            {done ? (done.correct ? "You got it right today." : "You checked in today.") : "Saved!"}{" "}
             Come back tomorrow for a new question.
           </p>
           <MathText text={shown.explanation} className="mt-1 text-muted-foreground" />
@@ -236,9 +238,9 @@ function DailyCheckin({
           </span>
           <span className="text-muted-foreground">{count} check-ins in total</span>
         </div>
-        <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-gold"
+        <div className="ac-bar mt-1">
+          <span
+            className="ac-tone-gold"
             style={{ width: `${(towardsCoin / CHECKINS_PER_COIN) * 100}%` }}
           />
         </div>
@@ -338,7 +340,7 @@ function MistakeForm({
           >
             {ERROR_TYPES.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.emoji} {t.label}
+                {t.label}
               </option>
             ))}
           </select>
@@ -352,7 +354,7 @@ function MistakeForm({
           >
             {(Object.keys(MISTAKE_STATUS) as MistakeStatus[]).map((s) => (
               <option key={s} value={s}>
-                {MISTAKE_STATUS[s].emoji} {MISTAKE_STATUS[s].label}
+                {MISTAKE_STATUS[s].label}
               </option>
             ))}
           </select>
@@ -493,7 +495,7 @@ function StudentVault() {
     if (error) toast.error(error.message);
     else {
       await reload();
-      if (status === "mastered") toast.success("Mastered! 🟢");
+      if (status === "mastered") toast.success("Mastered.");
     }
   };
 
@@ -526,7 +528,7 @@ function StudentVault() {
         tone="berry"
         className="mt-6"
         title="My mistakes"
-        description={counts.map((c) => `${MISTAKE_STATUS[c.s].emoji} ${c.n}`).join("   ")}
+        description={counts.map((c) => `${MISTAKE_STATUS[c.s].label} ${c.n}`).join("   ")}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm font-semibold">
@@ -586,7 +588,7 @@ function StudentVault() {
                 statusFilter === s ? MISTAKE_STATUS[s].cls : "bg-muted text-muted-foreground",
               )}
             >
-              {MISTAKE_STATUS[s].emoji} {MISTAKE_STATUS[s].label}
+              {MISTAKE_STATUS[s].label}
             </button>
           ))}
         </div>
@@ -612,7 +614,7 @@ function StudentVault() {
               const st = MISTAKE_STATUS[m.status];
               const hidden = revision && !revealed.includes(m.id);
               return (
-                <li key={m.id} className="rounded-xl border-2 border-border bg-card p-4">
+                <li key={m.id} className="ac-card p-4">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary-deep">
                       Ch{m.chapter}
@@ -627,7 +629,7 @@ function StudentVault() {
                       title="Tap to change the status"
                       className={cn("rounded-full px-2 py-0.5", st.cls)}
                     >
-                      {st.emoji} {st.label}
+                      {st.label}
                     </button>
                     <span className="ml-auto font-normal text-muted-foreground">
                       {new Date(m.createdAt).toLocaleDateString("en-GB", {

@@ -1,4 +1,5 @@
 import type { Tone } from "@/lib/tones";
+import type { LevelReward } from "./levels";
 import type { GameProfile, RadarAxis, Strand, Unlocks } from "./types";
 
 /* ------------------------------------------------------------------ Avatars */
@@ -13,6 +14,10 @@ export interface AvatarDef {
   /** Free avatars need no purchase. The others are sold in Looks. */
   free: boolean;
   effect: AvatarEffect;
+  /** Drawn by AvatarGlyph (src/components/game/avatar-glyphs.tsx) instead of an emoji. */
+  glyph?: string;
+  /** Unlocked by reaching this level. These are never sold in the Shop. */
+  unlockLevel?: number;
 }
 
 export const AVATARS: AvatarDef[] = [
@@ -115,6 +120,156 @@ export const AVATARS: AvatarDef[] = [
     free: false,
     effect: "float",
   },
+  {
+    id: "avatar-rank-natural",
+    name: "Natural Emblem",
+    emoji: "",
+    tone: "blue",
+    free: false,
+    effect: "none",
+    glyph: "rank-natural",
+    unlockLevel: 1,
+  },
+  {
+    id: "avatar-sine",
+    name: "Sine Wave",
+    emoji: "",
+    tone: "sky",
+    free: false,
+    effect: "none",
+    glyph: "sine",
+    unlockLevel: 2,
+  },
+  {
+    id: "avatar-rank-integer",
+    name: "Integer Emblem",
+    emoji: "",
+    tone: "green",
+    free: false,
+    effect: "none",
+    glyph: "rank-integer",
+    unlockLevel: 5,
+  },
+  {
+    id: "avatar-cube",
+    name: "Cube",
+    emoji: "",
+    tone: "flame",
+    free: false,
+    effect: "none",
+    glyph: "cube",
+    unlockLevel: 6,
+  },
+  {
+    id: "avatar-rose",
+    name: "Rose Curve",
+    emoji: "",
+    tone: "berry",
+    free: false,
+    effect: "none",
+    glyph: "rose",
+    unlockLevel: 8,
+  },
+  {
+    id: "avatar-rank-rational",
+    name: "Rational Emblem",
+    emoji: "",
+    tone: "gold",
+    free: false,
+    effect: "none",
+    glyph: "rank-rational",
+    unlockLevel: 10,
+  },
+  {
+    id: "avatar-lissajous",
+    name: "Lissajous Curve",
+    emoji: "",
+    tone: "grape",
+    free: false,
+    effect: "none",
+    glyph: "lissajous",
+    unlockLevel: 11,
+  },
+  {
+    id: "avatar-sierpinski",
+    name: "Sierpinski Triangle",
+    emoji: "",
+    tone: "green",
+    free: false,
+    effect: "none",
+    glyph: "sierpinski",
+    unlockLevel: 13,
+  },
+  {
+    id: "avatar-rank-real",
+    name: "Real Emblem",
+    emoji: "",
+    tone: "flame",
+    free: false,
+    effect: "none",
+    glyph: "rank-real",
+    unlockLevel: 15,
+  },
+  {
+    id: "avatar-spiral",
+    name: "Growth Spiral",
+    emoji: "",
+    tone: "gold",
+    free: false,
+    effect: "none",
+    glyph: "spiral",
+    unlockLevel: 16,
+  },
+  {
+    id: "avatar-star",
+    name: "Seven-Point Star",
+    emoji: "",
+    tone: "blue",
+    free: false,
+    effect: "none",
+    glyph: "star",
+    unlockLevel: 18,
+  },
+  {
+    id: "avatar-rank-complex",
+    name: "Complex Emblem",
+    emoji: "",
+    tone: "grape",
+    free: false,
+    effect: "none",
+    glyph: "rank-complex",
+    unlockLevel: 20,
+  },
+  {
+    id: "avatar-spiro",
+    name: "Spirograph",
+    emoji: "",
+    tone: "sky",
+    free: false,
+    effect: "none",
+    glyph: "spiro",
+    unlockLevel: 22,
+  },
+  {
+    id: "avatar-rank-quaternion",
+    name: "Quaternion Emblem",
+    emoji: "",
+    tone: "berry",
+    free: false,
+    effect: "none",
+    glyph: "rank-quaternion",
+    unlockLevel: 25,
+  },
+  {
+    id: "avatar-apollonian",
+    name: "Apollonian Circles",
+    emoji: "",
+    tone: "grape",
+    free: false,
+    effect: "none",
+    glyph: "apollonian",
+    unlockLevel: 28,
+  },
 ];
 
 export const DEFAULT_AVATAR_ID = "avatar-owl";
@@ -170,7 +325,11 @@ export type FrameStyle =
   | "wave"
   | "comet"
   | "aurora"
-  | "halo";
+  | "halo"
+  | "rule"
+  | "ticks"
+  | "rosette"
+  | "quad";
 
 export const FRAME_STYLES: readonly FrameStyle[] = ["default", "gold", "neon", "prism", "poly"];
 
@@ -184,6 +343,8 @@ export interface FrameDef {
   style: FrameStyle;
   /** How to unlock it, shown to the student. */
   requirement: string;
+  /** Unlocked by reaching this level. Shop frames leave this unset. */
+  unlockLevel?: number;
   isUnlocked: (ctx: UnlockContext) => boolean;
 }
 
@@ -201,8 +362,9 @@ export const FRAMES: FrameDef[] = [
     id: "frame-gold",
     name: "Golden Compass",
     style: "gold",
-    requirement: "Reach Level 2 (1,000 EXP), or buy it in the Shop.",
-    isUnlocked: (ctx) => ctx.profile.level >= 2,
+    requirement: "Reach Level 12, or buy it in the Shop.",
+    unlockLevel: 12,
+    isUnlocked: (ctx) => ctx.profile.level >= 12,
   },
   {
     id: "frame-neon",
@@ -267,6 +429,38 @@ export const FRAMES: FrameDef[] = [
     requirement: "Buy it in the Shop.",
     isUnlocked: () => false,
   },
+  {
+    id: "frame-rule",
+    name: "Fine Rule",
+    style: "rule",
+    requirement: "Reach Level 3.",
+    unlockLevel: 3,
+    isUnlocked: (ctx) => ctx.profile.level >= 3,
+  },
+  {
+    id: "frame-ticks",
+    name: "Protractor",
+    style: "ticks",
+    requirement: "Reach Level 7.",
+    unlockLevel: 7,
+    isUnlocked: (ctx) => ctx.profile.level >= 7,
+  },
+  {
+    id: "frame-rosette",
+    name: "Rosette",
+    style: "rosette",
+    requirement: "Reach Level 17.",
+    unlockLevel: 17,
+    isUnlocked: (ctx) => ctx.profile.level >= 17,
+  },
+  {
+    id: "frame-quad",
+    name: "Four Units",
+    style: "quad",
+    requirement: "Reach Level 25.",
+    unlockLevel: 25,
+    isUnlocked: (ctx) => ctx.profile.level >= 25,
+  },
 ];
 
 export function frameById(id: string | null | undefined): FrameDef {
@@ -291,6 +485,8 @@ export interface TitleDef {
   label: string;
   requirement: string;
   motion: TitleMotion;
+  /** Unlocked by reaching this level. Shop titles leave this unset. */
+  unlockLevel?: number;
   isUnlocked: (ctx: UnlockContext) => boolean;
 }
 
@@ -354,9 +550,58 @@ export const TITLES: TitleDef[] = [
   {
     id: "title-rising-star",
     label: "Rising Star",
-    requirement: "Reach Level 2 (1,000 EXP).",
+    requirement: "Reach Level 4.",
     motion: "none",
-    isUnlocked: (ctx) => ctx.profile.level >= 2,
+    unlockLevel: 4,
+    isUnlocked: (ctx) => ctx.profile.level >= 4,
+  },
+  {
+    id: "title-rank-integer",
+    label: "Integer",
+    requirement: "Reach Level 5.",
+    motion: "none",
+    unlockLevel: 5,
+    isUnlocked: (ctx) => ctx.profile.level >= 5,
+  },
+  {
+    id: "title-rank-rational",
+    label: "Rational",
+    requirement: "Reach Level 10.",
+    motion: "none",
+    unlockLevel: 10,
+    isUnlocked: (ctx) => ctx.profile.level >= 10,
+  },
+  {
+    id: "title-rank-real",
+    label: "Real",
+    requirement: "Reach Level 15.",
+    motion: "none",
+    unlockLevel: 15,
+    isUnlocked: (ctx) => ctx.profile.level >= 15,
+  },
+  {
+    id: "title-rank-complex",
+    label: "Complex",
+    requirement: "Reach Level 20.",
+    motion: "glow",
+    unlockLevel: 20,
+    isUnlocked: (ctx) => ctx.profile.level >= 20,
+  },
+  {
+    id: "title-rank-quaternion",
+    label: "Quaternion",
+    requirement: "Reach Level 25.",
+    motion: "glow",
+    unlockLevel: 25,
+    isUnlocked: (ctx) => ctx.profile.level >= 25,
+  },
+  {
+    id: "title-qed",
+    label: "Q.E.D.",
+    requirement: "Reach Level 30.",
+    motion: "shimmer",
+    unlockLevel: 30,
+    isUnlocked: (ctx) => ctx.profile.level >= 30,
   },
   {
     id: "title-formula-fan",
@@ -495,22 +740,50 @@ export function titleAppearance(
   return title ? { label: title.label, motion: title.motion } : null;
 }
 
-/** Achievement unlocks plus everything the student has bought in the Shop. */
+/** Achievement and level unlocks, plus everything the student has bought in the Shop. */
 export function mergeUnlocks(earned: Unlocks | null, boughtGrants: readonly string[]): Unlocks {
   const frames = new Set([DEFAULT_FRAME_ID, ...(earned?.frames ?? [])]);
   const titles = new Set(earned?.titles ?? []);
+  const avatars = new Set(earned?.avatars ?? []);
   for (const g of boughtGrants) {
     if (g.startsWith("frame-")) frames.add(g);
     if (g.startsWith("title-")) titles.add(g);
+    if (g.startsWith("avatar-")) avatars.add(g);
   }
-  return { frames: [...frames], titles: [...titles] };
+  return { frames: [...frames], titles: [...titles], avatars: [...avatars] };
 }
 
 export function computeUnlocks(ctx: UnlockContext): Unlocks {
   return {
     frames: FRAMES.filter((f) => f.isUnlocked(ctx)).map((f) => f.id),
     titles: TITLES.filter((t) => t.isUnlocked(ctx)).map((t) => t.id),
+    avatars: AVATARS.filter(
+      (a) => a.unlockLevel !== undefined && ctx.profile.level >= a.unlockLevel,
+    ).map((a) => a.id),
   };
+}
+
+const REWARD_ORDER: Record<LevelReward["kind"], number> = { avatar: 0, frame: 1, title: 2 };
+
+/** Everything a level unlocks, lowest level first. Read from `unlockLevel` in this file. */
+export function levelRewards(): LevelReward[] {
+  const out: LevelReward[] = [];
+  for (const a of AVATARS) {
+    if (a.unlockLevel !== undefined) {
+      out.push({ level: a.unlockLevel, kind: "avatar", id: a.id, name: a.name });
+    }
+  }
+  for (const f of FRAMES) {
+    if (f.unlockLevel !== undefined) {
+      out.push({ level: f.unlockLevel, kind: "frame", id: f.id, name: f.name });
+    }
+  }
+  for (const t of TITLES) {
+    if (t.unlockLevel !== undefined) {
+      out.push({ level: t.unlockLevel, kind: "title", id: t.id, name: t.label });
+    }
+  }
+  return out.sort((x, y) => x.level - y.level || REWARD_ORDER[x.kind] - REWARD_ORDER[y.kind]);
 }
 
 /* ------------------------------------------------------- Strands and chapters */

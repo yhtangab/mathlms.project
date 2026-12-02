@@ -177,7 +177,7 @@ function Upload() {
               );
             })}
           </nav>
-          <div className="space-y-6 rounded-lg border border-border bg-card p-6 shadow-chunky">
+          <div className="ac-panel space-y-6 p-6">
             <div className="flex flex-wrap items-center gap-3 border-b border-border pb-4">
               <h2 className="mr-auto text-lg font-semibold">
                 Chapter {ch}: {CHAPTERS[ch - 1]?.title}

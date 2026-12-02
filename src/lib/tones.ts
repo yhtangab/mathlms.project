@@ -1,19 +1,22 @@
 /**
  * Colour tones shared by the navigation rail, page banners, panels and chapter tiles.
- * Class names are written out in full so Tailwind can find them.
+ * Class names are written out in full so Tailwind can find them. The "ac-" classes are the
+ * Academy layer in src/styles.css: ac-tone-* sets the colour, the others use it.
  */
 export type Tone = "blue" | "green" | "gold" | "flame" | "berry" | "grape" | "sky";
 
 export interface ToneStyle {
-  /** Solid fill with readable text and a chunky bottom edge. */
+  /** Sets the tone's colour variables. Combine with ac-banner, ac-ribbon, ac-diamond, ac-seal. */
+  tone: string;
+  /** Gradient fill with readable text and a solid bottom edge. */
   solid: string;
   /** The same fill without the edge, for small tiles. */
   flat: string;
   /** Pale fill with coloured text, for badges. */
   soft: string;
-  /** Coloured text on a white surface. */
+  /** Coloured text on a parchment surface. */
   text: string;
-  /** Plain fill, for progress bars and small markers. */
+  /** Gradient fill, for progress bars and small markers. */
   bar: string;
   /** Dimmed fill, for inactive items on the dark navigation rail. */
   dim: string;
@@ -21,59 +24,66 @@ export interface ToneStyle {
 
 export const TONES: Record<Tone, ToneStyle> = {
   blue: {
-    solid: "bg-primary text-primary-foreground shadow-chunky-primary",
-    flat: "bg-primary text-primary-foreground",
+    tone: "ac-tone-blue",
+    solid: "ac-tone-blue ac-fill ac-edge",
+    flat: "ac-tone-blue ac-fill",
     soft: "bg-primary/10 text-primary-deep",
     text: "text-primary",
-    bar: "bg-primary",
+    bar: "ac-tone-blue ac-fillbar",
     dim: "bg-primary/40",
   },
   green: {
-    solid: "bg-success text-primary-foreground shadow-chunky-success",
-    flat: "bg-success text-primary-foreground",
+    tone: "ac-tone-green",
+    solid: "ac-tone-green ac-fill ac-edge",
+    flat: "ac-tone-green ac-fill",
     soft: "bg-success/15 text-success-deep",
     text: "text-success",
-    bar: "bg-success",
+    bar: "ac-tone-green ac-fillbar",
     dim: "bg-success/40",
   },
   gold: {
-    solid: "bg-gold text-accent-foreground shadow-chunky-gold",
-    flat: "bg-gold text-accent-foreground",
+    tone: "ac-tone-gold",
+    solid: "ac-tone-gold ac-fill ac-edge",
+    flat: "ac-tone-gold ac-fill",
     soft: "bg-gold/30 text-gold-deep",
     text: "text-gold-deep",
-    bar: "bg-gold",
+    bar: "ac-tone-gold ac-fillbar",
     dim: "bg-gold/40",
   },
   flame: {
-    solid: "bg-flame text-white shadow-chunky-flame",
-    flat: "bg-flame text-white",
+    tone: "ac-tone-flame",
+    solid: "ac-tone-flame ac-fill ac-edge",
+    flat: "ac-tone-flame ac-fill",
     soft: "bg-flame/15 text-flame-deep",
     text: "text-flame-deep",
-    bar: "bg-flame",
+    bar: "ac-tone-flame ac-fillbar",
     dim: "bg-flame/40",
   },
   berry: {
-    solid: "bg-berry text-white shadow-chunky-berry",
-    flat: "bg-berry text-white",
+    tone: "ac-tone-berry",
+    solid: "ac-tone-berry ac-fill ac-edge",
+    flat: "ac-tone-berry ac-fill",
     soft: "bg-berry/15 text-berry-deep",
     text: "text-berry-deep",
-    bar: "bg-berry",
+    bar: "ac-tone-berry ac-fillbar",
     dim: "bg-berry/40",
   },
   grape: {
-    solid: "bg-grape text-white shadow-chunky-grape",
-    flat: "bg-grape text-white",
+    tone: "ac-tone-grape",
+    solid: "ac-tone-grape ac-fill ac-edge",
+    flat: "ac-tone-grape ac-fill",
     soft: "bg-grape/15 text-grape-deep",
     text: "text-grape-deep",
-    bar: "bg-grape",
+    bar: "ac-tone-grape ac-fillbar",
     dim: "bg-grape/40",
   },
   sky: {
-    solid: "bg-sky text-white shadow-chunky-sky",
-    flat: "bg-sky text-white",
+    tone: "ac-tone-sky",
+    solid: "ac-tone-sky ac-fill ac-edge",
+    flat: "ac-tone-sky ac-fill",
     soft: "bg-sky/15 text-sky-deep",
     text: "text-sky-deep",
-    bar: "bg-sky",
+    bar: "ac-tone-sky ac-fillbar",
     dim: "bg-sky/40",
   },
 };
@@ -87,16 +97,21 @@ export function chapterTone(chapter: number): Tone {
   return CHAPTER_TONES[index] ?? "blue";
 }
 
-/** Each page has one colour, shared by its link in the navigation and its banner. */
+/** Each page has one colour, shared by its banner and its panels. */
 const ROUTE_TONES: readonly (readonly [string, Tone])[] = [
   ["/dashboard", "blue"],
   ["/courses", "green"],
   ["/homework", "flame"],
+  ["/leaderboard", "blue"],
+  ["/mistake-vault", "berry"],
+  ["/badges", "sky"],
+  ["/shop", "grape"],
+  ["/gacha", "green"],
+  ["/profile", "gold"],
   ["/awards", "gold"],
   ["/teacher", "grape"],
   ["/activity", "berry"],
   ["/upload", "sky"],
-  ["/leaderboard", "blue"],
 ];
 
 export function toneForPath(pathname: string): Tone {
@@ -106,28 +121,7 @@ export function toneForPath(pathname: string): Tone {
   return "blue";
 }
 
-/**
- * Colours for the navigation icons only. Eight links share seven tones, so one pair repeats.
- * Page banners stay on toneForPath.
- */
-const NAV_TONES: readonly (readonly [string, Tone])[] = [
-  ["/dashboard", "blue"],
-  ["/courses", "green"],
-  ["/homework", "flame"],
-  ["/leaderboard", "gold"],
-  ["/mistake-vault", "berry"],
-  ["/badges", "sky"],
-  ["/shop", "grape"],
-  ["/gacha", "green"],
-  ["/teacher", "grape"],
-  ["/activity", "berry"],
-  ["/upload", "sky"],
-  ["/awards", "gold"],
-];
-
+/** Kept for older callers. The rail no longer colours each link; it uses one gold medallion. */
 export function navToneForPath(pathname: string): Tone {
-  for (const [prefix, tone] of NAV_TONES) {
-    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return tone;
-  }
   return toneForPath(pathname);
 }

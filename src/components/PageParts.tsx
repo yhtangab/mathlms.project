@@ -1,38 +1,60 @@
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import type { LucideIcon } from "lucide-react";
+import { STUDENT_NAV, TEACHER_NAV, type NavItem } from "@/lib/nav";
 import { TONES, toneForPath, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
-/** Each page has its own colour, shared with its link in the navigation. */
-function useRouteTone(): Tone {
-  return useRouterState({ select: (state) => toneForPath(state.location.pathname) });
+function usePathname(): string {
+  return useRouterState({ select: (state) => state.location.pathname });
 }
 
-/** Colour banner used at the top of every page. */
+/** The navigation icon of the page being shown, used as the faint drawing in its banner. */
+function iconForPath(pathname: string): LucideIcon | null {
+  const all: readonly NavItem[] = [...STUDENT_NAV, ...TEACHER_NAV];
+  for (const item of all) {
+    if (item.status !== "live") continue;
+    if (pathname === item.to || pathname.startsWith(`${item.to}/`)) return item.icon;
+  }
+  return null;
+}
+
+/**
+ * The banner at the top of every page: the page's own colour, trimmed in gold, with the
+ * page's icon drawn large and faint on the right.
+ * Chips placed in `actions` should use the class "ac-chip-onbanner".
+ */
 export function PageHeader({
   title,
   description,
   actions,
   tone,
   eyebrow,
+  icon,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   tone?: Tone;
   eyebrow?: string;
+  /** Overrides the faint drawing. Without it, the page's navigation icon is used. */
+  icon?: LucideIcon;
 }) {
-  const routeTone = useRouteTone();
-  const style = TONES[tone ?? routeTone];
+  const pathname = usePathname();
+  const style = TONES[tone ?? toneForPath(pathname)];
+  const Art = icon ?? iconForPath(pathname);
   return (
-    <header className={cn("rounded-xl px-5 py-4 md:px-6 md:py-5", style.solid)}>
-      <div className="flex flex-wrap items-end gap-3">
+    <header className={cn("ac-banner px-6 py-5 md:px-7 md:py-6", style.tone)}>
+      {Art ? (
+        <div className="ac-banner-art" aria-hidden="true">
+          <Art strokeWidth={1.2} />
+        </div>
+      ) : null}
+      <div className="ac-banner-body flex flex-wrap items-end gap-3">
         <div className="mr-auto min-w-0">
-          {eyebrow ? (
-            <p className="text-xs font-bold uppercase tracking-wide opacity-80">{eyebrow}</p>
-          ) : null}
-          <h1 className="text-2xl font-bold leading-tight">{title}</h1>
-          {description ? <p className="mt-1 text-sm opacity-90">{description}</p> : null}
+          {eyebrow ? <p className="ac-banner-eyebrow">{eyebrow}</p> : null}
+          <h1 className="ac-banner-title">{title}</h1>
+          {description ? <p className="mt-1.5 text-sm opacity-95">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -40,7 +62,7 @@ export function PageHeader({
   );
 }
 
-/** A white section with a coloured marker and an optional title bar. */
+/** A sheet of parchment with a fine double rule and an optional title bar. */
 export function Panel({
   title,
   description,
@@ -60,33 +82,56 @@ export function Panel({
   tone?: Tone;
   heading?: "base" | "lg";
 }) {
-  const routeTone = useRouteTone();
-  const style = TONES[tone ?? routeTone];
+  const pathname = usePathname();
+  const style = TONES[tone ?? toneForPath(pathname)];
   return (
-    <section className={cn("rounded-xl border border-border bg-card shadow-chunky", className)}>
+    <section className={cn("ac-panel", className)}>
       {title || actions ? (
-        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3.5 md:px-6">
-          <div className="mr-auto flex min-w-0 items-center gap-2.5">
+        <div className="ac-panel-head">
+          <div className="mr-auto min-w-0">
             {title ? (
-              <span
-                aria-hidden="true"
-                className={cn("h-6 w-1.5 shrink-0 rounded-full", style.bar)}
-              />
+              <h2 className="ac-panel-title" data-size={heading}>
+                <span aria-hidden="true" className={cn("ac-diamond", style.tone)} />
+                <span className="min-w-0">{title}</span>
+              </h2>
             ) : null}
-            <div className="min-w-0">
-              {title ? (
-                <h2 className={cn("font-bold", heading === "lg" ? "text-lg" : "text-base")}>
-                  {title}
-                </h2>
-              ) : null}
-              {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
-            </div>
+            {description ? (
+              <p className={cn("mt-0.5 text-xs text-muted-foreground", title ? "pl-[19px]" : "")}>
+                {description}
+              </p>
+            ) : null}
           </div>
           {actions}
         </div>
       ) : null}
-      <div className={bodyClassName ?? "px-5 py-5 md:px-6"}>{children}</div>
+      <div className={bodyClassName ?? "px-[22px] py-5"}>{children}</div>
     </section>
+  );
+}
+
+/** A section heading on a strip of cloth. Wood-brown unless a tone is given. */
+export function Ribbon({
+  children,
+  tone,
+  className,
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  className?: string;
+}) {
+  return <h2 className={cn("ac-ribbon", tone ? TONES[tone].tone : null, className)}>{children}</h2>;
+}
+
+/** The round gold coin with an M. `size` "lg" is the big one on the Shop balance bar. */
+export function Coin({ size, className }: { size?: "lg"; className?: string }) {
+  return (
+    <span
+      className={cn("ac-coin", className)}
+      {...(size ? { "data-size": size } : {})}
+      aria-hidden="true"
+    >
+      M
+    </span>
   );
 }
 
@@ -100,21 +145,18 @@ export function Notice({
 }) {
   const cls =
     tone === "error"
-      ? "border-destructive/40 bg-destructive/10 text-destructive"
+      ? "border-destructive/60 bg-destructive/10 text-destructive"
       : tone === "info"
-        ? "border-primary/30 bg-primary/10 text-foreground"
-        : "border-gold/70 bg-gold/20 text-foreground";
+        ? "border-primary/45 bg-primary/10 text-foreground"
+        : "border-gold-deep/60 bg-gold/20 text-foreground";
   return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={cn("rounded-lg border px-3 py-2 text-sm font-medium", cls)}
-    >
+    <div role={tone === "error" ? "alert" : "status"} className={cn("ac-note", cls)}>
       {children}
     </div>
   );
 }
 
-/** A solid coloured number card, used for the main figures on a page. */
+/** A number card, used for the main figures on a page. */
 export function StatCard({
   label,
   value,
@@ -133,12 +175,19 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "h-full rounded-xl p-4",
-        appearance === "soft" ? cn("border border-border", TONES[tone].soft) : TONES[tone].solid,
+        "h-full rounded-[10px] p-4",
+        appearance === "soft" ? "ac-card" : TONES[tone].solid,
       )}
     >
-      <p className="text-sm font-semibold opacity-90">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">
+      <p
+        className={cn(
+          "text-xs font-bold uppercase tracking-wider",
+          appearance === "soft" ? TONES[tone].text : "opacity-90",
+        )}
+      >
+        {label}
+      </p>
+      <p className="ac-display mt-1 text-3xl font-bold tabular-nums">
         {value}
         {suffix ? <span className="text-sm font-semibold opacity-80"> {suffix}</span> : null}
       </p>

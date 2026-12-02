@@ -1,4 +1,5 @@
 import type { Assessment } from "./assessments";
+import { levelFromExp } from "./gamification/levels";
 import type { GameProfile } from "./gamification/types";
 
 export const CHAPTERS = [
@@ -114,7 +115,7 @@ export function improvement(s: Student) {
 }
 
 export function level(xp: number) {
-  return Math.floor(xp / 1000) + 1;
+  return levelFromExp(xp);
 }
 
 export function chapterStatus(score: number | null, idx: number, scores: (number | null)[]) {

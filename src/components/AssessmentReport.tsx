@@ -66,15 +66,15 @@ export function AssessmentReport({ assessments }: { assessments: Assessment[] })
         </div>
         <ul className="grid grid-cols-2 gap-2 md:grid-cols-5">
           {parts.map((p) => (
-            <li key={p.id} className="rounded-md border border-border p-3">
+            <li key={p.id} className="ac-well p-3">
               <p className="text-xs text-muted-foreground">{p.label}</p>
               <p className="text-lg font-semibold tabular-nums">
                 {p.value ?? "—"}
                 <span className="text-xs font-normal text-muted-foreground"> / {p.weight}</span>
               </p>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary"
+              <div className="ac-bar mt-1.5">
+                <span
+                  className="ac-tone-blue"
                   style={{ width: `${Math.min(100, ((p.value ?? 0) / p.weight) * 100)}%` }}
                 />
               </div>

@@ -86,13 +86,14 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 - 學期總分（`src/lib/gamification/rules.ts` 的 `TERM_WEIGHTS`）：Term Test 20% + Continuous Assessment 40% + Exam 40%。三部分都有分先顯示總分。每一部分本身都是 `/200`。
 - Continuous Assessment（T1A2 / T2A2）內部：Homework 30% + Short Quiz 20% + Chapter Quiz 30% + Mock 10% + Daily 10%。
-- Math Coins（MC）同 EXP 用來買外觀、禮物、抽卡、徽章。花掉 MC 不影響 `/200`。
+- Math Coins（MC）同 EXP 用來買外觀、禮物、抽卡、徽章。花掉 MC 不影響 `/200`。等級只給外觀，唔改 MC。
+- EXP 每次 Publish 由已有紀錄重新計（影片、self-check、章節完成、功課、測驗、打卡、錯題、課堂發言、徽章等級、新卡、排名獎勵、老師打的 `students.xp`）。數字在 `src/lib/gamification/levels.ts` 的 `EXP_RULES`。改數字之後，下一次 Publish 先會見到新 EXP。
 - 老師可以開關「2x Math Coins」溫習周。開啟時自動派發的 MC ×2，頂部有橫幅。
 
 ### 2.2 自動獎勵
 
 - 測驗班內排名：第 1–3 名 **+2 MC**（+150 EXP），第 4–10 名 **+1 MC**（+50 EXP）。不是 +3。要該組至少約 80% 的人有分或 ABS 先派。
-- Chapter Quiz 比上一次高 **15 分或以上**：Most Improved，**+2 MC**。
+- Chapter Quiz 比上一次高 **15 分或以上**：Most Improved，**+2 MC**（+100 EXP）。排名獎勵的 EXP 維持 150 / 50 / 100。
 - 每連續準時交齊功課 10 次：+3 MC。
 - 章節影片真實看到 90% 或以上：+1 MC，每條片只得一次。
 - 課堂抽中而且答對：Lucky draw **+1 MC**。抽問是現有的 3D 抽球機，不要換成另一個抽籤畫面。
@@ -107,7 +108,7 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 ### 2.4 外觀同商店
 
-- 免費頭像只有四個：Math Wizard Owl、Cyber Shiba、Geometry Fox、Einstein Cat。其他頭像要在 Shop 買。買了先可以在 Profile 裝備。裝備後 leaderboard 即時用 `student_cosmetics`，不必再 Publish。
+- 免費頭像只有四個：Math Wizard Owl、Cyber Shiba、Geometry Fox、Einstein Cat。另外 15 個頭像靠等級解鎖，永不發售。四個外框同六個稱號都靠等級解鎖。解鎖等級寫在 `catalog.ts` 的 `unlockLevel`。Shop 賣的頭像要買咗先可以在 Profile 裝備。裝備後 leaderboard 即時用 `student_cosmetics`，不必再 Publish。
 - 學生可以同時裝備 **兩個稱號**，leaderboard 兩個都顯示。
 - 商店分頁（學生同老師一樣）：All、Avatar、Title、Frame、Gifts。All 的次序是 avatar，然後 title，然後 frame，然後禮物。Avatar 分頁只賣頭像，畫面是頭像本身，不要套外框。Frame 分頁先顯示外框。
 - 老師的 Shop 有兩部分，名稱同學生一樣：Looks，以及 Privileges and gifts。老師只改價錢（MC）同 Published，不改名、不改說明、不新增、不刪除外觀。舊的 Title Pack 不要再賣；每個稱號獨立一件。`/awards` 對老師會去 `/shop`。
@@ -152,9 +153,9 @@ npx prettier --write src/routes/_authenticated/shop.tsx
 
 - React 19、TypeScript、Vite 8、TanStack Start 1.168 + TanStack Router。SSR 入口 `src/server.ts`。
 - Tailwind CSS v4、Radix / shadcn、Lucide、Sonner、Recharts、KaTeX、SheetJS（`xlsx`）、GSAP、Three（抽球機）。
-- 外觀：色調 chroma 不高過 0.125，導航欄是墨海軍藍，`Panel` 用 1 px 邊，底邊 2 px。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
+- 外觀（Academy）：羊皮紙底、墨棕色字、寶石色橫額鑲金邊、夜空導航欄（星星、新月、金圓章）。標題用 Lora，其餘用 Source Sans 3，兩套都在 `src/routes/__root.tsx` 用 `<link>`，不要在 CSS `@import` 遠端網址。手工表面用 `src/styles.css` 的 `ac-` class，它們放在 `@layer components`，Tailwind utility 仍然可以蓋過。漸變只在同一色相內，由淺到深。介面不要 emoji，也不要用任何電影或書的角色、名字或圖。明暗由 `src/lib/theme.ts` 切換（`<html>` 加 `dark`，`localStorage` 鍵 `hlc-theme`，預設是光）。
 - 檢查：`npm run test`（Vitest）、`npm run lint`。格式：Prettier，雙引號、分號、trailing comma、`printWidth: 100`。
-- 介面：`AppShell`、`PageHeader`、`Panel`、`Notice`（`src/components/PageParts.tsx`）。顏色用 `src/styles.css` 的 token，不要在頁面寫未註冊的 hex。字體 Source Sans 3，在 `src/routes/__root.tsx` 用 `<link>`，不要在 CSS `@import` 遠端網址。
+- 介面：`AppShell`、`PageHeader`、`Panel`、`Ribbon`、`Coin`、`Notice`（`src/components/PageParts.tsx`）。顏色用 `src/styles.css` 的 token，不要在頁面寫未註冊的 hex。
 - 新路由檔放 `src/routes/`。不要手改 `src/routeTree.gen.ts`；`npm run dev` 或 build 會再生。
 - 角色只放 `user_roles`，配合 RLS 同 `has_role`。不要把老師權限放進 browser storage 或 profile 欄位。學生只讀到自己的私人紀錄。
 - 寫分數、課堂分、換領、買東西、裝備外觀，走已登入的 server function 或 `SECURITY DEFINER` RPC。影片獎勵靠資料庫唯一鍵，重新整理不能再拿一次。
@@ -191,11 +192,12 @@ SQL 只放 `supabase/sql/`。檔案要可以重複執行（`IF NOT EXISTS`、`DR
 | `0018_shop_avatars.sql`      | 商店：外框、稱號、頭像、餘額                                                                               |
 | `0019_gacha.sql`             | 卡冊、抽卡、價錢。會重寫 `coin_balance` 同 `student_coin_totals`。如果再跑一次 `0018`，要再跑一次 `0019`。 |
 | `0020_chapters_8_13.sql`     | 章節編號放寬到 1–13                                                                                        |
+| `0021_levels.sql`            | 等級解鎖的頭像可以裝備。會重寫 `equip_cosmetics`。如果再跑一次 `0018`，要再跑一次 `0021`。                 |
 
 規則：
 
-- 如果今次只是修正老師尚未用穩的最新一個 SQL，改那一個檔，叫老師把**整份新內容**再貼去 Supabase SQL Editor 執行。不要為同一件事再開下一個編號。商店只改 `0018`，成就徽章只改 `0014_badges.sql`，抽卡只改 `0019_gacha.sql`，第 8–13 章只改 `0020_chapters_8_13.sql`。
-- 如果是另一件新功能，先開下一個編號。下一個新檔先是 `0021_*.sql`。
+- 如果今次只是修正老師尚未用穩的最新一個 SQL，改那一個檔，叫老師把**整份新內容**再貼去 Supabase SQL Editor 執行。不要為同一件事再開下一個編號。商店只改 `0018`，成就徽章只改 `0014_badges.sql`，抽卡只改 `0019_gacha.sql`，第 8–13 章只改 `0020_chapters_8_13.sql`，等級裝備只改 `0021_levels.sql`。
+- 如果是另一件新功能，先開下一個編號。下一個新檔先是 `0022_*.sql`。
 - 改完 TypeScript 類型要人手同步 `src/integrations/supabase/types.ts`。
 - 新表未在 Supabase 執行時，頁面用英文 `Notice` 話老師要跑哪個 SQL，不要讓成個 app 崩潰。
 - 已存在的售價用 `ON CONFLICT DO NOTHING`，不要在重跑時覆蓋老師改過的 MC。
@@ -211,7 +213,15 @@ SQL 只放 `supabase/sql/`。檔案要可以重複執行（`IF NOT EXISTS`、`DR
 
 ---
 
-## 7. 部署同環境變數
+## 7. 等級
+
+- Level 2 要 100 EXP，之後每一級比前一級多 40（100、140、180…）。第 n 級由 `100(n−1) + 20(n−1)(n−2)` EXP 開始。上限是 Level 30，19,140 EXP。
+- 六個等級名稱：Natural（1–4）、Integer（5–9）、Rational（10–14）、Real（15–19）、Complex（20–24）、Quaternion（25–30）。
+- 升級畫面只顯示一次。這個瀏覽器記住上次顯示的等級，鍵是 `localStorage` 的 `hlc-level-seen:<student id>`。老師預覽學生時不顯示。
+
+---
+
+## 8. 部署同環境變數
 
 Vercel Production 需要（值只放 Vercel，不進 git）：
 
@@ -222,6 +232,6 @@ Publish 的計算在 `src/lib/gamification/publish.ts`。Cron 路由是 `src/rou
 
 ---
 
-## 8. 驗收
+## 9. 驗收
 
 改到畫面、路由、樣式或畫面上的資料，就要在瀏覽器走一次真實流程（點、輸入、送出、去相關頁），不要只看一張截圖。本機用 `http://localhost:5199`。Demo 學生可以驗學生店同 leaderboard；老師頁要用老師帳號。改完講你實際點過邊度；未點到的直說。

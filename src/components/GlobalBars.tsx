@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { Eye, RefreshCw, X } from "lucide-react";
+import { Eye, Flame, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -254,9 +254,7 @@ export function DoubleMcBanner() {
       role="status"
       className="flex items-center justify-center gap-2 border-b-2 border-gold-deep bg-gold px-4 py-2.5 text-center text-sm font-bold text-accent-foreground md:text-base"
     >
-      <span aria-hidden="true" className="motion-safe:animate-pulse">
-        🔥
-      </span>
+      <Flame className="h-4 w-4" aria-hidden="true" />
       <span>
         2x MathCoins Exam Revision Event is LIVE! All quiz &amp; practice rewards are DOUBLED!
       </span>

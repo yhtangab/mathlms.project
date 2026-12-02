@@ -2,35 +2,35 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CheckCircle2, Circle, GraduationCap, LogOut, PlayCircle } from "lucide-react";
 import { GlobalBars } from "@/components/GlobalBars";
+import { Coin } from "@/components/PageParts";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AvatarBadge, FrameStyles, TitleTags } from "@/components/game/AvatarBadge";
+import { LevelStyles } from "@/components/game/LevelPanel";
+import { LevelUpWatcher } from "@/components/game/LevelUpWatcher";
 import { useApp } from "@/lib/app-store";
 import { displayCoins } from "@/lib/gamification/rules";
 import { STUDENT_NAV, TEACHER_NAV, navKey, visibleNav, type NavItem } from "@/lib/nav";
-import { TONES, navToneForPath } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
 /** The student's Math Coins balance, shown in the top bar. */
-function CoinChip({ amount }: { amount: number }) {
+function CoinChip({ amount, onDark = false }: { amount: number; onDark?: boolean }) {
   return (
     <Link
       to="/shop"
       title="Math Coins: open the Shop"
-      className="flex items-center gap-1.5 rounded-full bg-gold/30 py-1 pl-1 pr-3 text-sm font-bold text-gold-deep transition-transform hover:-translate-y-0.5"
+      className={cn(
+        "flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-sm font-bold transition-transform hover:-translate-y-0.5",
+        onDark ? "bg-white/10 text-nav-foreground" : "bg-gold/25 text-gold-deep",
+      )}
     >
-      <span
-        aria-hidden="true"
-        className="grid h-6 w-6 place-items-center rounded-full bg-gold text-xs font-bold text-accent-foreground shadow-coin"
-      >
-        M
-      </span>
+      <Coin />
       <span className="tabular-nums">{amount}</span>
       <span className="sr-only">Math Coins</span>
     </Link>
   );
 }
 
-/** The student's avatar, name and title in the top bar; opens the profile page. */
+/** The student's avatar, name, level and title in the top bar; opens the profile page. */
 function ProfileChip({ compact = false }: { compact?: boolean }) {
   const { me, cosmeticsOf } = useApp();
   const c = cosmeticsOf(me.id);
@@ -44,7 +44,14 @@ function ProfileChip({ compact = false }: { compact?: boolean }) {
       <AvatarBadge avatarId={c.avatarId} frameId={c.equippedFrameId} size="sm" />
       {compact ? null : (
         <span className="hidden flex-col leading-tight sm:flex">
-          <span className="text-sm font-bold">{firstName}</span>
+          <span className="text-sm font-bold">
+            {firstName}
+            {me.game ? (
+              <span className="ml-1.5 text-xs font-semibold text-muted-foreground">
+                Lv {me.game.level}
+              </span>
+            ) : null}
+          </span>
           <TitleTags
             titles={[c.equippedTitle, c.equippedTitle2]}
             className="px-1.5 py-0 text-[10px]"
@@ -55,48 +62,34 @@ function ProfileChip({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** One entry in the desktop navigation rail. */
+/** One entry in the desktop navigation rail: a medallion that turns gold on its own page. */
 function RailItem({ item }: { item: NavItem }) {
   if (item.status === "soon") {
     return (
       <span
         aria-disabled="true"
         title={`${item.label} is coming soon`}
-        className="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[11px] font-bold leading-tight text-nav-foreground/45"
+        className="relative z-[1] flex flex-col items-center gap-1 px-1 py-1.5 text-center text-[11px] font-bold leading-tight text-nav-foreground/45"
       >
-        <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-dashed border-nav-foreground/25">
+        <span className="ac-medallion opacity-60">
           <item.icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <span>{item.label}</span>
-        <span className="rounded-full bg-nav-foreground/10 px-1.5 text-[10px] font-semibold">
-          Soon
-        </span>
+        <span className="rounded-full bg-white/10 px-1.5 text-[10px] font-semibold">Soon</span>
       </span>
     );
   }
-  const tone = TONES[navToneForPath(item.to)];
   return (
     <Link
       to={item.to}
-      className="group flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[11px] font-bold leading-tight"
+      className="relative z-[1] flex flex-col items-center gap-1 px-1 py-1.5 text-center text-[11px] font-bold leading-tight"
     >
       {({ isActive }) => (
         <>
-          <span
-            className={cn(
-              "grid h-10 w-10 place-items-center rounded-xl transition-transform group-hover:-translate-y-0.5",
-              isActive ? tone.solid : cn(tone.dim, "text-nav-foreground"),
-            )}
-          >
+          <span className="ac-medallion" data-active={isActive}>
             <item.icon className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span
-            className={
-              isActive
-                ? "text-nav-foreground"
-                : "text-nav-foreground/70 group-hover:text-nav-foreground"
-            }
-          >
+          <span className={isActive ? "text-nav-foreground" : "text-nav-foreground/75"}>
             {item.label}
           </span>
         </>
@@ -112,21 +105,20 @@ function PillItem({ item }: { item: NavItem }) {
       <span
         aria-disabled="true"
         title={`${item.label} is coming soon`}
-        className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-nav-foreground/30 px-3.5 py-1.5 text-sm font-bold text-nav-foreground/45"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-white/30 px-3.5 py-1.5 text-sm font-bold text-nav-foreground/45"
       >
         <item.icon className="h-4 w-4" aria-hidden="true" />
         {item.label}
       </span>
     );
   }
-  const tone = TONES[navToneForPath(item.to)];
   return (
     <Link to={item.to} className="shrink-0">
       {({ isActive }) => (
         <span
           className={cn(
             "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold",
-            isActive ? tone.flat : "bg-white/10 text-nav-foreground/85",
+            isActive ? "ac-tone-gold ac-fill" : "bg-white/10 text-nav-foreground/85",
           )}
         >
           <item.icon className="h-4 w-4" aria-hidden="true" />
@@ -158,19 +150,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-background md:pl-[88px]">
+    <div className="ac-page min-h-screen md:pl-[88px]">
       <FrameStyles />
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col bg-nav text-nav-foreground md:flex">
+      <LevelStyles />
+      <aside className="ac-rail fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col md:flex">
         <Link
           to={home}
           aria-label="HLC Math home"
-          className="flex h-[72px] shrink-0 items-center justify-center"
+          className="relative z-[1] flex h-[72px] shrink-0 items-center justify-center"
         >
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold text-accent-foreground shadow-chunky-gold">
+          <span className="ac-medallion h-[46px] w-[46px]" data-active="true">
             <GraduationCap className="h-6 w-6" />
           </span>
         </Link>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-1">
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1">
           {items.map((item) => (
             <RailItem key={navKey(item)} item={item} />
           ))}
@@ -178,9 +171,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="group mx-2 mb-3 flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-bold text-nav-foreground/70 transition-colors hover:text-nav-foreground"
+          className="relative z-[1] mx-2 mb-3 flex flex-col items-center gap-1 px-1 py-1.5 text-[11px] font-bold text-nav-foreground/75 hover:text-nav-foreground"
         >
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 group-hover:bg-white/20">
+          <span className="ac-medallion">
             <LogOut className="h-5 w-5" aria-hidden="true" />
           </span>
           Sign out
@@ -189,17 +182,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <GlobalBars />
 
-      <header className="sticky top-0 z-30 bg-nav text-nav-foreground md:hidden">
-        <div className="flex items-center gap-3 px-4 py-2.5">
-          <Link to={home} className="flex items-center gap-2 font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gold text-accent-foreground">
+      <header className="ac-rail sticky top-0 z-30 md:hidden">
+        <div className="relative z-[1] flex items-center gap-3 px-4 py-2.5">
+          <Link to={home} className="ac-display flex items-center gap-2 font-bold">
+            <span className="ac-medallion h-8 w-8" data-active="true">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </span>
             HLC Mathematics
           </Link>
           <div className="ml-auto flex items-center gap-2">
             {showCoins ? <ProfileChip compact /> : null}
-            {showCoins ? <CoinChip amount={coins} /> : null}
+            {showCoins ? <CoinChip amount={coins} onDark /> : null}
             <ThemeToggle className="border-white/20 text-nav-foreground/80 hover:bg-white/10 hover:text-nav-foreground" />
             <button
               type="button"
@@ -211,16 +204,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        <nav aria-label="Main" className="flex gap-1.5 overflow-x-auto px-3 pb-3">
+        <nav aria-label="Main" className="relative z-[1] flex gap-1.5 overflow-x-auto px-3 pb-3">
           {items.map((item) => (
             <PillItem key={navKey(item)} item={item} />
           ))}
         </nav>
       </header>
 
-      <div className="hidden h-14 items-center gap-3 border-b border-border bg-card px-8 md:flex">
-        <p className="flex items-center gap-2 text-sm">
-          <span className="font-bold">HLC Mathematics</span>
+      <div className="ac-topbar hidden h-14 items-center gap-3 px-8 md:flex">
+        <p className="flex items-center gap-2.5 text-sm">
+          <span className="ac-display text-[17px] font-bold">HLC Mathematics</span>
           <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary-deep">
             {context}
           </span>
@@ -253,6 +246,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           children
         )}
       </main>
+      {role === "student" && Boolean(me.id) ? <LevelUpWatcher /> : null}
     </div>
   );
 }

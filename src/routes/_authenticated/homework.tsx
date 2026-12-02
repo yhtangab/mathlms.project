@@ -488,18 +488,13 @@ function TeacherHomework() {
         </div>
 
         <div className="space-y-6">
-          <div className="flex w-fit rounded-md border border-border bg-card p-0.5">
+          <div className="ac-seg w-fit" role="group" aria-label="Set">
             {HOMEWORK_SETS.map((s) => (
               <button
                 type="button"
                 key={s}
                 onClick={() => setFilter(s)}
-                className={cn(
-                  "rounded px-3 py-1 text-sm font-medium",
-                  filter === s
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
+                aria-pressed={filter === s}
               >
                 {s === "ALL" ? "All" : s}
               </button>

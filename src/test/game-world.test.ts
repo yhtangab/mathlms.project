@@ -172,7 +172,11 @@ describe("unlocks", () => {
       radar: [],
       chapterAverages: [],
     });
-    expect(empty).toEqual({ frames: ["frame-default"], titles: [] });
+    expect(empty).toEqual({
+      frames: ["frame-default"],
+      titles: [],
+      avatars: ["avatar-rank-natural"],
+    });
   });
 });
 

@@ -26,7 +26,7 @@ async function pages<T>(
 
 /** Class-wide badge inputs. A missing table counts as zero so the rest of the app still loads. */
 export async function loadBadgeStats(supabase: Client): Promise<BadgeStats> {
-  const [selfChecks, mistakes, checkins, luckyDraws, videos, completions, days, defs] =
+  const [selfChecks, mistakes, checkins, luckyDraws, videos, completions, days, defs, cardDraws] =
     await Promise.all([
       pages((from, to) =>
         supabase
@@ -74,6 +74,13 @@ export async function loadBadgeStats(supabase: Client): Promise<BadgeStats> {
       pages((from, to) =>
         supabase.from("badge_defs").select("*").order("position").range(from, to),
       ),
+      pages((from, to) =>
+        supabase
+          .from("gacha_draws")
+          .select("student_id, card_id, rarity")
+          .order("seq")
+          .range(from, to),
+      ),
     ]);
   return badgeStatsFromRows({
     selfChecks,
@@ -83,6 +90,7 @@ export async function loadBadgeStats(supabase: Client): Promise<BadgeStats> {
     videos,
     completions,
     days,
+    cardDraws,
     defs: defs.flatMap((row) => {
       const def = defFromRow(row);
       return def ? [def] : [];
